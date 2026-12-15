@@ -85,6 +85,32 @@ header {
 header > * {
   pointer-events: auto;
 }
+.brand {
+  display: flex;
+  align-items: center;
+  gap: clamp(7px, 0.65vw, 14px);
+}
+.brand span {
+  font-size: clamp(21px, 1.93vw, 38px);
+  font-weight: 550;
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+@media (max-width: 920px) {
+  header .brand {
+    position: relative;
+    display: block;
+  }
+  .brand span {
+    position: absolute;
+    top: 90%;
+    left: 25%;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    font-size: clamp(10px, 1.55vw, 14px);
+    line-height: 1;
+  }
+}
 .brand img {
   width: clamp(165px, 14vw, 280px);
   display: block;
@@ -255,6 +281,9 @@ body:has(dialog[open]) {
   }
   #sound {
     font-size: 13px;
+  }
+  header:has(.back) .brand span {
+    display: none;
   }
   header:has(.back) .brand {
     width: 28px;

@@ -1,6 +1,6 @@
-# Glimdock
+# Glimdock Workshop
 
-A miniature workshop for seven open-source projects by Georgi Kostadinov. This repository builds a static portfolio preview. It has no production deployment, payment flow or sign-up database.
+A miniature workshop for seven open-source projects by Georgi Kostadinov. [Glimdock Workshop](https://glimdock.com/) is the collection. [Glimdock](https://glimdock.com/glimdock/) is the homelab display. This repository builds the public showcase. Hosting is managed separately so existing setup, firmware and documentation URLs can stay available.
 
 ![The miniature workshop](public/images/workshop.webp)
 
@@ -47,4 +47,4 @@ npm run build
 npm test
 ```
 
-The smoke tests check local page links and run native modules in memory. They compare the same number of frames with idle, forward and steering inputs, check each region and renderer example for distinct output and measure attenuation of a steady noise signal. The website preview doesn't replace the existing setup guides, downloads, flashing tools or legacy routes on the live domain.
+The smoke tests check local page links and run native modules in memory. They compare the same number of frames with idle, forward and steering inputs, check each region and renderer example for distinct output and measure attenuation of a steady noise signal. The hosted site also serves setup guides, downloads, flashing tools and other historical URLs. Pushing this repository alone does not publish a new site version.

@@ -4,6 +4,23 @@ import Next from '../Next.astro'
 import projects from '../projects.json'
 const { title, project, summary, light = false } = Astro.props
 const home = Astro.url.pathname === '/'
+const name = 'Glimdock Workshop'
+const pageTitle = home
+  ? name + ' · Open-source projects by Georgi Kostadinov'
+  : (project === 'glimdock' ? 'Glimdock homelab display' : title) + ' · ' + name
+const description =
+  summary ||
+  projects.find((p) => p.id === project)?.description ||
+  'Explore Georgi Kostadinov’s seven open-source projects. Drive Ridgeback, inspect Lampwork and try the Glimdock firmware.'
+const url = new URL(Astro.url.pathname, Astro.site)
+const covers: Record<string, string> = {
+  ridgeback: 'ridge',
+  glimdock: 'bench',
+  'glimdock-mosaico': 'sky',
+  'mosaico-cam': 'bird',
+  'swifty-home': 'house',
+}
+const cover = new URL('/images/' + (covers[project] || 'workshop') + '.webp', Astro.site)
 const git = 'https://github.com/gkostadinov/'
 ---
 
@@ -13,21 +30,24 @@ const git = 'https://github.com/gkostadinov/'
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#100e20" />
-    <meta
-      name="description"
-      content={
-        summary ||
-        'Explore Georgi Kostadinov’s open-source workshop. Drive Ridgeback, inspect Lampwork and try the Glimdock firmware.'
-      }
-    />
-    <title>{title} · Glimdock</title>
+    <title>{pageTitle}</title>
+    <link rel="canonical" href={url} />
+    <meta name="description" content={description} />
+    <meta property="og:site_name" content={name} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={cover} />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/glimdock-mark.svg" type="image/svg+xml" />
     <link rel="preload" href="/Space-Grotesk.woff2" as="font" type="font/woff2" crossorigin />
   </head>
   <body class:list={{ light, home }} data-world={project}>
     <header>
-      <a href="/" class="brand" aria-label="Glimdock workshop">
+      <a href="/" class="brand" aria-label={name}>
         <img src={'/glimdock-logotype' + (light ? '' : '-dark') + '.svg'} alt="glimdock." />
+        <span>Workshop</span>
       </a>
       <nav>
         {!home && (
@@ -37,7 +57,9 @@ const git = 'https://github.com/gkostadinov/'
         )}
         {project ? (
           <>
-            <a href={git + project + '#readme'}>Docs</a>
+            <a href={project === 'glimdock' ? 'https://glimdock.com/docs/' : git + project + '#readme'}>
+              Docs
+            </a>
             <a href={git + project}>GitHub ↗</a>
           </>
         ) : (
@@ -72,9 +94,10 @@ const git = 'https://github.com/gkostadinov/'
       {project && <Next project={project} />}
     </main>
     <footer>
-      <a href="/">Workshop</a>
+      <a href="/">{name}</a>
       <a href="/activity/">Activity</a>
       <a href="/about/">About</a>
+      <a href="https://glimdock.com/privacy/">Privacy</a>
       <a href={git + 'glimdock.com'}>Source ↗</a>
     </footer>
     {!project && (
@@ -82,7 +105,7 @@ const git = 'https://github.com/gkostadinov/'
         <button class="close" aria-label="Close projects">
           ×
         </button>
-        <p class="label">Open-source workshop</p>
+        <p class="label">Glimdock Workshop</p>
         {projects.map((p, i) => (
           <a href={'/' + p.id + '/'}>
             <small>0{i + 1}</small>

@@ -113,7 +113,7 @@ const input = terminal.querySelector('input')!
 const events: { id: string; title: string; kind: string }[] = JSON.parse(byId('events').textContent!)
 const commands: Record<string, string> = {
   help: 'latest  ·  releases  ·  projects  ·  open 1–7  ·  lamp  ·  about  ·  clear  ·  exit',
-  about: 'Glimdock / Georgi Kostadinov',
+  about: 'Glimdock Workshop / Georgi Kostadinov',
   projects: projects.map((p, i) => i + 1 + '   ' + p.name).join('\n'),
   latest: events
     .slice(0, 3)
