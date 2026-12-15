@@ -25,6 +25,16 @@ EMSCRIPTEN_KEEPALIVE int init(int seed, int demo, int example) {
     game = lampwork_examples::find(example == 1 ? "model" : example == 2 ? "hello" : "drive")->make();
 #endif
     game->reset(seed, demo != 0);
+#ifdef RIDGE
+    // Use Ridgeback’s own region placement after dismissing the camp picker.
+    if (!demo && example >= 1 && example <= 3) {
+        engine::Input start{};
+        game->step(1.f / 30, start);
+        start.choice = -2;
+        game->step(1.f / 30, start);
+        game->debug(64, example);
+    }
+#endif
     return engine::W;
 }
 

@@ -47,6 +47,7 @@ export async function assembly() {
   function update() {
     const amount = Number(slider.value) / 100
     const focused = parts.findIndex((p) => p.name === select.value)
+    slider.disabled = focused >= 0
     const portrait = canvas.clientWidth < canvas.clientHeight
     camera.zoom = 1.16 / (1 + amount * 0.27)
     const center = new T.Vector3()
@@ -80,8 +81,8 @@ export async function assembly() {
     document.querySelector('output')!.textContent =
       parts[focused]?.description ??
       (portrait
-        ? 'Swipe to rotate. Choose a part to isolate it.'
-        : 'Drag to orbit. Choose a part to isolate it.')
+        ? 'Swipe to rotate. Tap a part to isolate it.'
+        : 'Drag to orbit. Click a part to isolate it.')
     draw()
   }
   function resize() {
@@ -95,15 +96,53 @@ export async function assembly() {
     camera.bottom = -camera.top
     update()
   }
+  let animation = 0
+  function stopMotion() {
+    cancelAnimationFrame(animation)
+  }
+  const ray = new T.Raycaster()
+  let down: PointerEvent | undefined
+  canvas.addEventListener('pointerdown', (e) => {
+    stopMotion()
+    down = e
+  })
+  canvas.addEventListener('pointercancel', () => (down = undefined))
+  canvas.addEventListener('pointerup', (e) => {
+    if (
+      !down ||
+      e.pointerId !== down.pointerId ||
+      Math.hypot(down.clientX - e.clientX, down.clientY - e.clientY) > 5
+    )
+      return
+    down = undefined
+    const rect = canvas.getBoundingClientRect()
+    ray.setFromCamera(
+      new T.Vector2(
+        ((e.clientX - rect.left) * 2) / rect.width - 1,
+        1 - ((e.clientY - rect.top) * 2) / rect.height,
+      ),
+      camera,
+    )
+    const target = ray.intersectObjects(
+      objects.filter((o) => o.visible),
+      false,
+    )[0]
+    const i = target ? objects.findIndex((o) => o === target.object) : -1
+    select.value = select.value || i < 0 ? '' : parts[i].name
+    update()
+  })
   function reset() {
+    stopMotion()
     controls.target.set(0, 0, 0)
     camera.position.set(330, 145, 250)
     slider.value = '74'
     select.value = ''
     resize()
   }
-  slider.oninput = update
-  select.onchange = update
+  slider.oninput = select.onchange = () => {
+    stopMotion()
+    update()
+  }
   document.getElementById('reset')!.onclick = reset
   canvas.onkeydown = (e) => {
     if (!e.key.startsWith('Arrow')) return
@@ -122,4 +161,14 @@ export async function assembly() {
   new ResizeObserver(resize).observe(canvas)
   document.getElementById('loading')!.hidden = true
   reset()
+  if (!matchMedia('(prefers-reduced-motion:reduce)').matches) {
+    const start = performance.now()
+    const reveal = (now: number) => {
+      const t = Math.min(1, Math.max(0, (now - start) / 1250))
+      slider.value = String(74 * t * t * (3 - 2 * t))
+      update()
+      if (t < 1) animation = requestAnimationFrame(reveal)
+    }
+    animation = requestAnimationFrame(reveal)
+  }
 }

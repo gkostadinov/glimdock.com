@@ -1,36 +1,115 @@
 ---
 import Layout from '../layouts/Layout.astro'
+
+// Centres and bounding boxes in the original 1672 × 941 sky illustration.
+const apps = [
+  ['Swifty', 375, 332, 184],
+  ['Glimdock', 286, 501, 162],
+  ['Camera', 448, 625, 166],
+  ['Home', 1270, 338, 198],
+  ['Music', 1384, 493, 164],
+  ['Games', 1223, 617, 174],
+] as const
+const appPages = [
+  ['Glimdock', 'Home', 'Swifty', 'Camera', 'Gallery', 'Files', 'Tools', 'Settings'],
+  ['Webcam', 'Interaction', 'Calculator', 'VPN', 'Games', 'Shortcuts', 'Notes'],
+]
+const tours = ['Launcher', 'Glimdock', 'Swifty', 'Home', 'Games']
 ---
 
 <Layout title="Glimdock for ESP-Mosaico" project="glimdock-mosaico" light>
   <section class="sky">
     <h1>
-      Glimdock
-      <br />
+      Glimdock <br />
       for ESP-Mosaico
     </h1>
+    <div class="orbit" role="group" aria-label="Explore the apps">
+      {apps.map(([app, x, y, size]) => {
+        const style = [
+          '--x:' + (100 * x) / 1672 + '%',
+          '--y:' + (100 * y) / 941 + '%',
+          '--w:' + (100 * size) / 1672 + '%',
+          '--crop-x:' + (100 * (x - size / 2)) / (1672 - size) + '%',
+          '--crop-y:' + (100 * (y - size / 2)) / (941 - size) + '%',
+          '--zoom:' + (100 * 1672) / size + '%',
+        ].join(';')
+        return app === 'Camera' ? (
+          <a style={style} class="app" href="/mosaico-cam/" aria-label="Explore MosaicoCam">
+            <span>Camera ↗</span>
+          </a>
+        ) : (
+          <button
+            style={style}
+            class="app"
+            data-tour={app}
+            aria-label={'Watch ' + app + ' tour'}
+            aria-pressed="false"
+          >
+            <span>{app}</span>
+          </button>
+        )
+      })}
+    </div>
     <div class="device">
-      <video
-        playsinline
-        loop
-        muted
-        aria-label="Recorded tour of the launcher"
-        src="/tours/launcher.mp4"
-      ></video>
+      <div class="sparks" aria-hidden="true">
+        {Array.from({ length: 7 }, () => (
+          <i />
+        ))}
+      </div>
+      <div class="display">
+        <video
+          playsinline
+          muted
+          aria-label="Recorded tour of the launcher"
+          src="/tours/launcher.mp4"
+        ></video>
+        {appPages.map((icons, page) => (
+          <div class={'keys keys' + page} hidden={page === 1}>
+            {icons.map((icon) => (
+              <button aria-label={'Launch ' + icon} data-icon={icon} title={icon}></button>
+            ))}
+            <button
+              class="flip"
+              aria-label={page === 0 ? 'More apps' : 'First apps'}
+              data-icon={page === 0 ? 'Next' : 'Previous'}
+            ></button>
+          </div>
+        ))}
+        <div class="extra" hidden>
+          <button class="exit" aria-label="Return to launcher">
+            ‹ Apps
+          </button>
+          <strong></strong>
+          <p></p>
+          <div class="items"></div>
+        </div>
+      </div>
     </div>
-    <div class="chooser">
-      {['Launcher', 'Glimdock', 'Swifty', 'Home', 'Games'].map((name, i) => (
-        <button aria-pressed={i === 0}>{name}</button>
-      ))}
+    <div class="controls">
+      <div class="chooser" role="group" aria-label="Recorded tours">
+        {tours.map((name, i) => (
+          <button data-tour={name} aria-pressed={i === 0}>
+            {name}
+          </button>
+        ))}
+      </div>
+      <div class="transport">
+        <button class="play" aria-label="Play tour">
+          ▶
+        </button>
+        <span class="chapter">Launcher</span>
+        <input type="range" min="0" max="100" step="0.5" value="0" aria-label="Tour progress" />
+        <span class="time"></span>
+      </div>
     </div>
-    <button class="play">Play tour ▷</button>
   </section>
   <section class="page">
     <p class="label">Recorded on the desktop preview</p>
     <h2>A pocket-sized workspace.</h2>
     <p>
-      Choose a tour to see the firmware’s launcher, smart home controls, assistant and games. The shell
-      runs on the ESP-Mosaico board’s 480 × 480 display.
+      Tap a launcher icon, swipe to the second screen or play a recording. The tours show the actual
+      home controls, assistant and games. The calculator, gallery and file list are local examples. The
+      shell runs on the ESP-Mosaico board’s 480 × 480 display.
     </p>
     <div class="row">
       <a class="cta" href="https://github.com/gkostadinov/glimdock-mosaico#readme">
@@ -47,18 +126,100 @@ import Layout from '../layouts/Layout.astro'
     align-items: center;
     justify-content: center;
     flex-direction: column;
-    min-height: 100svh;
-    background: url(/images/sky.webp) center/cover;
     color: #181229;
-    gap: 2.4svh;
-    padding: clamp(75px, 10svh, 200px) 0 3svh;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    gap: clamp(16px, 2.4svh, 32px);
+    height: max(100svh, 680px);
+    padding: clamp(75px, 9svh, 200px) 0 2svh;
+    background: linear-gradient(125deg, #b99bf4, #ffd0b6);
   }
   h1 {
     text-align: center;
-    font-size: min(6vw, 8.2svh);
+    font-size: min(5.5vw, 7.8svh);
+  }
+  .orbit {
+    width: max(100vw, 177.7svh, 1208px);
+    aspect-ratio: 1672/941;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    background: url(/images/sky.webp) center/100% no-repeat;
+    z-index: -1;
+  }
+  .app {
+    width: var(--w);
+    aspect-ratio: 1;
+    border-radius: 38%;
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    transform: translate(-50%, -50%);
+    display: grid;
+    place-items: center;
+    outline-color: #321946;
+  }
+  .app::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: url(/images/sky.webp) var(--crop-x) var(--crop-y) / var(--zoom) auto;
+    mask-image: radial-gradient(closest-side, black 75%, transparent);
+    opacity: 0;
+    transition:
+      transform 0.32s ease,
+      filter 0.32s,
+      opacity 0.28s;
+  }
+  .app:is(:hover, :focus-visible, [aria-pressed='true'])::before {
+    transform: scale(1.09);
+    filter: brightness(1.12) saturate(1.25);
+    opacity: 1;
+  }
+  .app span {
+    position: absolute;
+    bottom: 0;
+    transform: translateY(60%);
+    color: white;
+    font-weight: 650;
+    background: #261333e8;
+    box-shadow: 0 6px 16px #28122746;
+    border-radius: 20px;
+    padding: 6px 14px;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity 0.2s,
+      transform 0.28s;
+  }
+  .app:is(:hover, :focus-visible, [aria-pressed='true']) span {
+    opacity: 1;
+    transform: translateY(28%);
+  }
+  .sparks {
+    position: absolute;
+    inset: 50% auto auto 50%;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .sparks i {
+    position: absolute;
+    margin: -5px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: white;
+    opacity: 0;
+    box-shadow:
+      0 0 8px #fff,
+      0 0 15px 3px #ffd070;
   }
   .device {
-    width: min(32vw, 46svh);
+    position: relative;
+    width: min(32vw, 44svh);
     padding: min(1.7vw, 2.3svh);
     border-radius: 16%;
     background: linear-gradient(125deg, #dfc1e0, #362c45 12%, #190e19 50%, #56384a);
@@ -67,71 +228,673 @@ import Layout from '../layouts/Layout.astro'
       0 5px 0 2px #291325,
       inset 0 3px 1px #fff8f8;
   }
+  .display {
+    touch-action: pan-y pinch-zoom;
+    cursor: grab;
+    border-radius: 13%;
+    overflow: hidden;
+    background: black;
+  }
   video {
     display: block;
     width: 100%;
     aspect-ratio: 1;
-    border-radius: 13%;
-    background: black;
   }
-  .chooser {
-    display: flex;
-    background: #20142ee6;
-    border-radius: 25px;
+  .controls {
+    width: min(94vw, 480px);
+    background: #20142eef;
+    border: 1px solid #fff4;
+    border-radius: 28px;
     padding: 4px;
-    color: #fff;
-    box-shadow: 0 6px 16px #28122746;
+    color: white;
+    box-shadow: 0 8px 26px #2812274d;
+  }
+  .chooser,
+  .transport {
+    display: flex;
+    align-items: center;
   }
   .chooser button {
-    padding: 9px 16px;
-    border-radius: 24px;
-    font-size: 16px;
+    flex: auto;
+    padding: 0 3px;
+    font-size: clamp(12px, 3.55vw, 16px);
+    font-weight: 600;
+    border-radius: 25px;
+    min-height: 44px;
+    transition:
+      color 0.22s,
+      background 0.22s;
   }
-  button[aria-pressed='true'] {
+  .chooser button:hover {
+    background: #fff2;
+  }
+  .chooser button[aria-pressed='true'] {
     background: #faf1ff;
     color: #26152e;
   }
-  .play {
-    color: white;
-    text-shadow: 0 1px 5px black;
+  .transport {
+    padding-right: 14px;
+    gap: 8px;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
   }
-  @media (max-width: 750px), (max-aspect-ratio: 1/1) {
-    .device {
-      width: min(69vw, 42svh);
-      padding: 3vw;
+  .play {
+    min-width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    font-size: 15px;
+  }
+  .play:hover {
+    color: #ebc0ff;
+  }
+  .chapter {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 38%;
+  }
+  .time {
+    color: #ecdaf9;
+    white-space: nowrap;
+  }
+  input {
+    min-width: 40px;
+    width: 0;
+    flex: 1;
+    height: 44px;
+    cursor: pointer;
+    accent-color: #e1c4ff;
+  }
+  @media (max-width: 930px), (max-aspect-ratio: 1.42) {
+    .sky {
+      height: auto;
+      min-height: 100svh;
+      padding: 80px 0 30px;
+      gap: clamp(18px, 3svh, 38px);
+      background:
+        url(/images/sky.webp) center/max(325vw, 178svh, 1220px) auto no-repeat,
+        linear-gradient(135deg, #d5a4fb, #f9a4a8);
     }
     h1 {
-      font-size: 9vw;
+      font-size: min(9vw, 6.4svh, 56px);
     }
+    .device {
+      width: min(74vw, 43svh, 434px);
+      min-width: min(242px, 78vw);
+      padding: min(3vw, 16px);
+    }
+    .orbit {
+      order: 1;
+      display: flex;
+      justify-content: space-between;
+      width: min(96vw, 520px);
+      position: static;
+      aspect-ratio: auto;
+      transform: none;
+      z-index: 0;
+      background: none;
+      padding-bottom: 18px;
+    }
+    .app {
+      position: relative;
+      inset: auto;
+      width: 16%;
+      transform: none;
+      filter: drop-shadow(0 6px 6px #39184938);
+    }
+    .app::before {
+      opacity: 1;
+      border-radius: 30%;
+      mask-image: radial-gradient(closest-side, black 80%, transparent 106%);
+    }
+    .app span,
+    .app:is(:hover, :focus-visible, [aria-pressed='true']) span {
+      opacity: 1;
+      transform: translateY(100%);
+      white-space: nowrap;
+      font-size: clamp(10px, 2.75vw, 13px);
+      line-height: 1.4;
+      padding: 2px 3px;
+      color: #291537;
+      background: #fffb;
+      box-shadow: none;
+    }
+    .app[aria-pressed='true'] span {
+      color: white;
+      background: #2c153f;
+    }
+    .controls {
+      order: 2;
+    }
+  }
+  @media (max-height: 680px) and (orientation: portrait) {
     .sky {
-      gap: 4svh;
+      padding: 62px 0 14px;
+      gap: 14px;
+    }
+    .device {
+      min-width: 0;
+      width: min(69vw, 38svh);
+    }
+    .chooser button,
+    .transport input,
+    .play {
+      min-height: 38px;
+      height: 38px;
+    }
+  }
+  @media (max-height: 540px) and (min-aspect-ratio: 1.55) and (max-width: 930px) {
+    .sky {
+      display: grid;
+      grid-template-columns: 37% 59%;
+      grid-template-rows: auto auto auto;
+      gap: 12px 4%;
+      padding: 63px 4vw 18px;
+    }
+    .device {
+      grid-area: 1/1/4/2;
+      min-width: 0;
+      width: min(33vw, 72svh);
+      justify-self: center;
+      padding: 1.5vw;
+    }
+    h1 {
+      grid-column: 2;
+      font-size: clamp(20px, 7svh, 32px);
+    }
+    h1 br {
+      display: none;
+    }
+    h1:first-line {
+      letter-spacing: -0.04em;
+    }
+    .orbit,
+    .controls {
+      width: 100%;
+      grid-column: 2;
     }
     .chooser button {
-      font-size: clamp(12px, 3.55vw, 16px);
-      padding: 10px 1.8vw;
+      font-size: clamp(11px, 1.8vw, 15px);
     }
+    .app span {
+      font-size: 10px;
+    }
+  }
+  .display {
+    position: relative;
+    container-type: inline-size;
+    clip-path: inset(0 round 13%);
+  }
+  .keys {
+    position: absolute;
+    inset: 38% 8% 18%;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: 1fr 1fr;
+  }
+  .keys:not([hidden]) {
+    display: grid;
+  }
+  .keys1 {
+    inset: 11% 8% 45%;
+  }
+  .keys button {
+    border-radius: 24%;
+    outline-offset: -2px;
+    transition: background 0.22s;
+  }
+  .keys button:hover,
+  .keys button:focus-visible {
+    background: #fff3;
+    box-shadow: 0 0 16px #fff3;
+  }
+  .keys .flip {
+    position: absolute;
+    width: 60%;
+    left: 20%;
+    bottom: -17cqw;
+    height: 14cqw;
+    border-radius: 20px;
+  }
+  .keys1 .flip {
+    bottom: -44cqw;
+  }
+  .keys0:before {
+    content: '';
+    position: absolute;
+    left: 1%;
+    top: 1%;
+    width: 21%;
+    height: 39%;
+    border-radius: 30%;
+    pointer-events: none;
+    animation: openapp 3s ease-out infinite;
+  }
+  @keyframes openapp {
+    from {
+      box-shadow: 0 0 0 0 #fff8;
+    }
+    68%,
+    to {
+      box-shadow: 0 0 0 7px transparent;
+    }
+  }
+  .extra {
+    position: absolute;
+    inset: 0;
+    background: #0d0e17;
+    border-radius: inherit;
+    text-align: left;
+    color: white;
+    padding: 7cqw;
+    font-size: 5.5cqw;
+    cursor: auto;
+  }
+  .extra strong {
+    display: block;
+    font-size: 8cqw;
+    line-height: 1.2;
+    margin: 3cqw 0 1cqw;
+  }
+  .extra p {
+    color: #bfc1d1;
+    font-size: 5cqw;
+  }
+  .extra .exit {
+    color: #9edcff;
+    min-height: 9cqw;
+  }
+  .extra .items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2cqw;
+    margin-top: 3cqw;
+  }
+  .extra .items:global(.calc) {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .display:has(.keys:not([hidden])) video {
+    cursor: pointer;
+  }
+  .extra .items :global(button) {
+    border-radius: 3cqw;
+    background: #2c2d3e;
+    padding: 2cqw 4cqw;
+    font-size: 4.7cqw;
+  }
+  .extra .items :global(img) {
+    width: 100%;
+    height: 41cqw;
+    object-fit: cover;
+    border-radius: 3cqw;
+  }
+  .extra .items :global(a) {
+    color: #9edcff;
+    text-decoration: underline;
   }
 </style>
 <script>
-  const video = document.querySelector('video')!
-  const toggle = document.querySelector<HTMLButtonElement>('.play')!
+  const sky = document.querySelector<HTMLElement>('.sky')!
+  const device = sky.querySelector<HTMLElement>('.device')!
+  const video = sky.querySelector('video')!
+  const toggle = sky.querySelector<HTMLButtonElement>('.play')!
+  const range = sky.querySelector('input')!
+  const time = sky.querySelector<HTMLElement>('.time')!
+  const chapter = sky.querySelector<HTMLElement>('.chapter')!
+  const buttons = [...sky.querySelectorAll<HTMLButtonElement>('[data-tour]')]
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  // The music remote is the last scene of the Home recording.
+  const cues: Record<string, [number, string][]> = {
+    Level: [[0, 'Spirit level']],
+    Profiles: [[0, 'Profiles']],
+    Shortcuts: [[0, 'Shortcuts']],
+    Notes: [[0, 'Dictation']],
+    Launcher: [
+      [0, 'Launcher'],
+      [2.2, 'More apps'],
+      [4.4, 'Settings'],
+      [5.4, 'Wi-Fi'],
+      [8.5, 'Display'],
+    ],
+    Glimdock: [
+      [0, 'All systems'],
+      [1.4, 'Virtual host'],
+      [3.5, 'Printer'],
+      [5, 'Clock'],
+      [6.4, 'Agents'],
+    ],
+    Home: [
+      [0, 'Rooms'],
+      [1.9, 'Lights'],
+      [3.7, 'Music & TV'],
+    ],
+    Swifty: [
+      [0, 'Swifty'],
+      [2.5, 'Listening'],
+      [4.4, 'Thinking'],
+      [6.4, 'Reply'],
+    ],
+    Games: [
+      'Ember Crypt',
+      'Starbore',
+      'Skyglide',
+      'Jellystorm',
+      'Lunar Flip',
+      'Ridge Rally',
+      'Tiltway',
+      'Grid Siege',
+      'Echo Court',
+      'Ridgeback',
+    ].map((name, i) => [i * 2, name]),
+  }
+  let tour = 'Launcher'
+  let start = 0
+  let playRequested = false
+  let appPage = 0
+  const display = sky.querySelector<HTMLElement>('.display')!
+  const grids = display.querySelectorAll<HTMLElement>('.keys')
+  const extra = display.querySelector<HTMLElement>('.extra')!
+  const items = extra.querySelector<HTMLElement>('.items')!
+  const description = extra.querySelector('p')!
+  let visible = true
+  function transport() {
+    const paused = video.paused
+    toggle.textContent = paused ? '▶' : 'Ⅱ'
+    toggle.setAttribute('aria-label', paused ? 'Play tour' : 'Pause tour')
+  }
   function play() {
-    video.play().catch(() => {
-      toggle.textContent = 'Retry tour ▷'
+    video.play().catch((error) => {
+      if (error.name !== 'AbortError') transport()
     })
   }
-  video.onplaying = () => (toggle.textContent = 'Pause tour Ⅱ')
-  video.onpause = () => (toggle.textContent = 'Play tour ▷')
-  toggle.onclick = () => (video.paused ? play() : video.pause())
-  const buttons = document.querySelectorAll<HTMLButtonElement>('.chooser button')
-  buttons.forEach(
-    (b) =>
-      (b.onclick = () => {
-        buttons.forEach((el) => el.setAttribute('aria-pressed', String(b === el)))
-        video.src = '/tours/' + b.textContent!.toLowerCase() + '.mp4'
-        video.setAttribute('aria-label', 'Recorded tour · ' + b.textContent)
-        play()
-      }),
-  )
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) play()
+  function update() {
+    if (!Number.isFinite(video.duration)) return
+    const elapsed = Math.max(0, video.currentTime - start)
+    const length = video.duration - start
+    range.value = String((elapsed / length) * 100)
+    const pos = video.currentTime
+    appPage =
+      tour === 'Launcher'
+        ? pos < 2.1 || (pos > 4.22 && pos < 4.4)
+          ? 0
+          : pos >= 2.46 && pos < 4.1
+            ? 1
+            : -1
+        : -1
+    grids.forEach((g, i) => (g.hidden = appPage !== i || !extra.hidden))
+    const label = !extra.hidden
+      ? extra.querySelector('strong')!.textContent!
+      : appPage >= 0 && video.paused
+        ? 'Tap an app'
+        : (cues[tour].filter(([at]) => video.currentTime >= at).at(-1)?.[1] ?? tour)
+    if (chapter.textContent !== label) chapter.textContent = label
+    time.textContent = Math.floor(elapsed) + ' / ' + Math.ceil(length) + 's'
+    range.setAttribute('aria-valuetext', label + ', ' + time.textContent)
+  }
+  function activate(button: HTMLButtonElement, name = button.dataset.tour!) {
+    extra.hidden = true
+    grids.forEach((el) => (el.hidden = true))
+    tour = name === 'Music' ? 'Home' : name === 'Settings' ? 'Launcher' : name
+    start = name === 'Music' ? 3.8 : name === 'Settings' ? 4.8 : 0
+    buttons.forEach((el) => {
+      const selected = el.dataset.tour === name
+      el.setAttribute('aria-pressed', String(selected))
+    })
+    if (!reduced.matches) {
+      const from = button.getBoundingClientRect()
+      const to = device.getBoundingClientRect()
+      const dx = from.x + from.width / 2 - to.x - to.width / 2
+      const dy = from.y + from.height / 2 - to.y - to.height / 2
+      device.querySelectorAll('.sparks i').forEach((spark, i) => {
+        spark.getAnimations().forEach((animation) => animation.cancel())
+        spark.animate(
+          [
+            { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(0)', opacity: 0 },
+            {
+              transform:
+                'translate(' + dx * 0.6 + 'px,' + (dy * 0.6 - 40) + 'px) scale(' + (1 - i * 0.1) + ')',
+              opacity: 1,
+            },
+            { transform: 'translate(0,0) scale(.15)', opacity: 0 },
+          ],
+          { duration: 420, delay: i * 19, easing: 'ease-in-out' },
+        )
+      })
+      device.animate(
+        [
+          { transform: 'translate(' + dx * 0.045 + 'px,' + dy * 0.045 + 'px) scale(.96)' },
+          { transform: 'scale(1.025)' },
+          { transform: 'none' },
+        ],
+        { duration: 480, easing: 'ease-out' },
+      )
+      video.animate(
+        [
+          { opacity: 0.12, transform: 'scale(.86)' },
+          { opacity: 1, transform: 'none' },
+        ],
+        { duration: 420, easing: 'ease-out' },
+      )
+    }
+    playRequested = name !== 'Launcher'
+    video.pause()
+    video.src = '/tours/' + tour.toLowerCase() + '.mp4'
+    video.setAttribute('aria-label', 'Recorded tour · ' + name)
+    if (start) video.currentTime = start
+    transport()
+    if (playRequested) play()
+  }
+  buttons.forEach((button) => (button.onclick = () => activate(button)))
+  const chooser = [...sky.querySelectorAll<HTMLButtonElement>('.chooser button')]
+  function adjacent(i: number, step: number) {
+    return chooser[(i + step + chooser.length) % chooser.length]
+  }
+  chooser.forEach((button, i) => {
+    button.onkeydown = (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+      e.preventDefault()
+      const next = adjacent(i, e.key === 'ArrowRight' ? 1 : -1)
+      next.focus()
+      activate(next)
+    }
+  })
+  function flip(second: boolean) {
+    video.pause()
+    playRequested = false
+    video.currentTime = second ? 2.85 : 0
+    update()
+  }
+  function panel(name: string) {
+    playRequested = false
+    video.pause()
+    extra.hidden = false
+    extra.querySelector('strong')!.textContent = name
+    items.replaceChildren()
+    items.classList.toggle('calc', name === 'Calculator')
+    const add = (text: string, fn: () => void) => {
+      const b = document.createElement('button')
+      b.textContent = text
+      b.onclick = fn
+      items.append(b)
+    }
+    if (name === 'Files') {
+      description.textContent = 'Workshop recordings'
+      for (const entry of ['Profiles', 'Notes', 'Shortcuts', 'Level'])
+        add(entry + '.mp4', () => activate(chooser[0], entry))
+    } else if (name === 'Gallery') {
+      const photo = new Image()
+      let i = 0
+      const next = () => {
+        photo.src = '/images/land' + i + '.webp'
+        photo.alt = description.textContent =
+          'Ridgeback · ' + ['Pine Ridge', 'Birch Hollow', 'Red Mesa', 'Frost Pass'][i]
+        i = (i + 1) % 4
+      }
+      next()
+      items.append(photo)
+      add('Next photo →', next)
+    } else if (name === 'Calculator') {
+      let value = '0',
+        left = 0,
+        op = '',
+        fresh = true
+      description.textContent = value
+      for (const key of [
+        '7',
+        '8',
+        '9',
+        '÷',
+        '4',
+        '5',
+        '6',
+        '×',
+        '1',
+        '2',
+        '3',
+        '−',
+        'C',
+        '0',
+        '=',
+        '+',
+      ]) {
+        add(key, () => {
+          if (key === 'C') {
+            value = '0'
+            op = ''
+            fresh = true
+          } else if (/^[0-9]$/.test(key)) {
+            value = fresh || value === '0' ? key : (value + key).slice(0, 10)
+            fresh = false
+          } else {
+            const n = Number(value)
+            if (op && !fresh) {
+              const ans =
+                op === '+' ? left + n : op === '−' ? left - n : op === '×' ? left * n : left / n
+              value = Number.isFinite(ans) ? String(Number(ans.toPrecision(8))) : 'Error'
+            }
+            left = Number(value) || 0
+            op = key === '=' ? '' : key
+            fresh = true
+          }
+          description.textContent = value + ' ' + op
+        })
+      }
+    } else {
+      description.textContent =
+        name === 'VPN'
+          ? 'The board includes a WireGuard client with a connection switch and traffic counters.'
+          : 'The add-on module combines buttons, motion and light sensors, six LEDs and an infrared remote.'
+      const a = document.createElement('a')
+      a.href = 'https://github.com/gkostadinov/glimdock-mosaico#readme'
+      a.textContent = 'See hardware docs ↗'
+      items.append(a)
+      add('View settings', () => activate(chooser[0], 'Settings'))
+    }
+    update()
+  }
+  extra.querySelector<HTMLButtonElement>('.exit')!.onclick = () => {
+    extra.hidden = true
+    update()
+  }
+  let drag: PointerEvent | null = null,
+    swiped = false
+  display.onpointerdown = (event) => {
+    if (!event.isPrimary || event.button !== 0 || !extra.hidden) return
+    drag = event
+    swiped = false
+    ;(event.target as HTMLElement).setPointerCapture(event.pointerId)
+  }
+  display.onpointercancel = () => (drag = null)
+  display.onpointerup = (event) => {
+    if (!drag || drag.pointerId !== event.pointerId) return
+    const dx = event.clientX - drag.clientX,
+      dy = event.clientY - drag.clientY
+    drag = null
+    if (Math.abs(dx) > Math.max(32, Math.abs(dy))) {
+      swiped = true
+      if (appPage >= 0) flip(appPage === 0)
+      else
+        activate(
+          adjacent(
+            Math.max(
+              0,
+              chooser.findIndex((el) => el.dataset.tour === tour),
+            ),
+            dx < 0 ? 1 : -1,
+          ),
+        )
+    }
+  }
+  display.querySelectorAll<HTMLButtonElement>('[data-icon]').forEach((key) => {
+    key.onclick = (e) => {
+      if (swiped && e.detail) return
+      const name = key.dataset.icon!
+      if (name === 'Camera' || name === 'Webcam') return location.assign('/mosaico-cam/')
+      if (['Next', 'Previous'].includes(name)) return flip(name === 'Next')
+      if (['Files', 'Gallery', 'Calculator', 'VPN', 'Interaction'].includes(name)) return panel(name)
+      activate(key, name === 'Tools' ? 'Level' : name)
+    }
+  })
+  video.onclick = (e) => {
+    if (swiped) return
+    if (appPage >= 0) {
+      const rect = video.getBoundingClientRect()
+      const y = (e.clientY - rect.top) / rect.height
+      if (appPage === 0 && y < 0.38)
+        activate(chooser[(e.clientX - rect.left) / rect.width < 0.5 ? 1 : 3])
+      else flip(appPage === 0)
+      return
+    }
+    toggle.click()
+  }
+  video.onloadedmetadata = () => {
+    transport()
+    update()
+  }
+  video.ontimeupdate = update
+  video.onplaying = video.onpause = () => {
+    transport()
+    update()
+  }
+  video.onended = () => {
+    if (!playRequested || !visible || reduced.matches) return
+    video.currentTime = start
+    play()
+  }
+  video.onerror = () => {
+    chapter.textContent = 'Tour unavailable'
+    toggle.setAttribute('aria-label', 'Retry tour')
+  }
+  toggle.onclick = () => {
+    extra.hidden = true
+    playRequested = video.paused
+    if (playRequested) {
+      if (video.error) video.load()
+      if (video.ended || video.currentTime < start) video.currentTime = start
+      play()
+    } else video.pause()
+  }
+  range.oninput = () => {
+    extra.hidden = true
+    if (!Number.isFinite(video.duration)) return
+    video.currentTime = start + ((video.duration - start) * Number(range.value)) / 100
+    update()
+  }
+  function sync() {
+    if (playRequested && visible && !document.hidden) play()
+    else video.pause()
+  }
+  reduced.onchange = () => {
+    if (reduced.matches) {
+      playRequested = false
+      sync()
+    }
+  }
+  document.addEventListener('visibilitychange', sync)
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting
+    sync()
+  }).observe(sky)
+  update()
+  sync()
 </script>

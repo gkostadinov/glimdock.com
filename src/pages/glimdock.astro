@@ -7,7 +7,7 @@ import Layout from '../layouts/Layout.astro'
     <div>
       <h1>Glimdock</h1>
       <p>Your homelab on a touchscreen.</p>
-      <span>Tap a node to explore.</span>
+      <span id="hint">Tap a node to explore.</span>
       <br />
       <a class="cta" href="/engineering/">
         Engineering mode ↗
@@ -18,7 +18,24 @@ import Layout from '../layouts/Layout.astro'
         <iframe title="Glimdock firmware with synthetic readings" src="/demo/"></iframe>
       </div>
       <figcaption>
-        Sample data　<button id="reset">Reset demo ↻</button>
+        <div class="workspace" aria-label="Sample firmware workspace" role="group">
+          <button data-space="nodes" aria-pressed="true">
+            Nodes
+          </button>
+          <button data-space="agents" aria-pressed="false">
+            Agents
+          </button>
+        </div>
+        <span id="demoState" role="status">
+          Sample data
+        </span>
+        <button id="reset">Reset demo ↻</button>
+        <button id="expand" aria-label="Enlarge firmware display" aria-pressed="false">
+          ⛶
+        </button>
+        <button id="rotate" aria-pressed="false">
+          Turn display
+        </button>
       </figcaption>
     </figure>
   </section>
@@ -57,6 +74,22 @@ import Layout from '../layouts/Layout.astro'
   .cta {
     margin-top: 22px;
   }
+  .workspace {
+    display: flex;
+    align-items: center;
+    border: 1px solid #fff4;
+    padding: 3px;
+    background: #1a102dd6;
+    border-radius: 30px;
+  }
+  .workspace button {
+    border-radius: 24px;
+    padding: 7px 14px;
+  }
+  .workspace [aria-pressed='true'] {
+    background: #faf5ff;
+    color: #1b1031;
+  }
   #reset {
     text-decoration: underline;
   }
@@ -89,7 +122,12 @@ import Layout from '../layouts/Layout.astro'
     box-shadow: 0 0 0 6px #131017;
   }
   figcaption {
-    margin-top: 42px;
+    margin-top: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 14px;
     font-size: 15px;
     text-shadow: 0 2px 4px #000;
   }
@@ -112,7 +150,225 @@ import Layout from '../layouts/Layout.astro'
       transform: none;
     }
   }
+  @media (max-height: 700px) and (orientation: portrait) {
+    .bench {
+      gap: 24px;
+      padding: 64px 14px 18px;
+    }
+    .bench h1 {
+      font-size: 42px;
+    }
+    .bench p {
+      font-size: 18px;
+      margin: 6px auto;
+    }
+    .bench span,
+    .cta {
+      font-size: 14px;
+    }
+    .cta {
+      margin-top: 10px;
+    }
+    figure {
+      width: min(85vw, 55svh);
+    }
+    figcaption {
+      margin-top: 18px;
+      font-size: 13px;
+    }
+  }
+  @media (max-height: 520px) and (orientation: landscape) {
+    .bench {
+      padding: 56px 5vw 16px;
+    }
+    .bench h1 {
+      font-size: 6vw;
+    }
+    .bench p {
+      font-size: 18px;
+      margin-block: 8px;
+    }
+    figure {
+      margin: 0;
+      width: min(42vw, 78svh);
+    }
+    figcaption {
+      margin-top: 21px;
+      font-size: 13px;
+    }
+    .cta {
+      font-size: 14px;
+      margin-top: 8px;
+    }
+  }
+  @media (max-width: 900px) {
+    figcaption {
+      gap: 9px;
+      font-size: 13px;
+    }
+    .workspace button {
+      padding: 7px 10px;
+    }
+  }
+  @media (max-width: 385px) {
+    figcaption,
+    .bench figcaption span {
+      font-size: 12px;
+    }
+    .workspace button {
+      padding: 6px 8px;
+    }
+    figcaption {
+      gap: 7px;
+    }
+  }
+  #expand {
+    font:
+      500 24px/1 Space,
+      sans-serif;
+    min-height: 36px;
+    width: 36px;
+    border-radius: 8px;
+    background: #fff2;
+  }
+  #rotate {
+    display: none;
+  }
+  .bench:global(.focus) figure {
+    position: fixed;
+    inset: 0;
+    z-index: 8;
+    width: 100%;
+    margin: 0;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    background: radial-gradient(#382854, #080716 78%);
+    height: 100dvh;
+  }
+  .bench:global(.focus) .screen {
+    width: min(97vw, calc((100dvh - 94px) * 1.333), 1250px);
+    padding: 0;
+    transform: none;
+    box-shadow: none;
+    background: none;
+  }
+  .bench:global(.focus) figcaption {
+    margin: 14px auto 0;
+  }
+  .bench:global(.focus) #expand {
+    background: #fff;
+    color: #150f2d;
+  }
+  @media (max-width: 445px) {
+    figcaption {
+      gap: 6px;
+      max-width: 100%;
+    }
+    #demoState {
+      display: none;
+    }
+    .bench:global(.focus) figcaption {
+      font-size: 12px;
+      gap: 6px;
+      max-width: 100%;
+    }
+    .bench:global(.focus) .workspace button {
+      padding-inline: 7px;
+    }
+    .bench:global(.focus) #expand {
+      width: 32px;
+      min-height: 32px;
+    }
+    .bench:global(.focus) #rotate {
+      display: block;
+    }
+    .bench:global(.focus) .screen:global(.turned) {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: min(74dvh, calc((100vw - 12px) * 1.333));
+      transform: translate(-50%, -50%) rotate(-90deg);
+      transition: none;
+    }
+    .bench:global(.focus):has(:global(.turned)) {
+      position: relative;
+    }
+    .bench:global(.focus):has(:global(.turned)) figcaption {
+      position: absolute;
+      inset: auto 0 6px;
+      justify-content: center;
+    }
+  }
+  @media (max-height: 520px) and (orientation: landscape) {
+    .bench:not(:global(.focus)) figure {
+      width: min(41vw, calc((100svh - 125px) * 1.333));
+    }
+    .bench:not(:global(.focus)) figcaption {
+      gap: 8px;
+      font-size: 12px;
+      margin: 12px auto 0;
+    }
+    .workspace button {
+      padding: 5px 9px;
+    }
+    #demoState {
+      display: none;
+    }
+  }
 </style>
 <script>
-  document.getElementById('reset')!.onclick = () => (document.querySelector('iframe')!.src = '/demo/')
+  const bench = document.querySelector<HTMLElement>('.bench')!
+  const expand = document.getElementById('expand')!
+  const rotate = document.getElementById('rotate')!
+  const screen = document.querySelector<HTMLElement>('.screen')!
+  function enlarge(open: boolean) {
+    bench.classList.toggle('focus', open)
+    document.body.style.overflow = open ? 'hidden' : ''
+    document
+      .querySelectorAll<HTMLElement>('header,footer,.bench>div,.page,.next')
+      .forEach((el) => (el.inert = open))
+    expand.setAttribute('aria-pressed', String(open))
+    expand.setAttribute('aria-label', open ? 'Close enlarged display' : 'Enlarge firmware display')
+    expand.textContent = open ? '×' : '⛶'
+    screen.classList.remove('turned')
+    rotate.setAttribute('aria-pressed', 'false')
+    expand.focus({ preventScroll: true })
+  }
+  expand.onclick = () => enlarge(!bench.classList.contains('focus'))
+  rotate.onclick = () => rotate.setAttribute('aria-pressed', String(screen.classList.toggle('turned')))
+  const escape = (e: KeyboardEvent) => {
+    if (e.key === 'Escape' && bench.classList.contains('focus')) enlarge(false)
+  }
+  window.addEventListener('keydown', escape)
+  const frame = document.querySelector('iframe')!
+  frame.addEventListener('load', () => frame.contentWindow?.addEventListener('keydown', escape))
+  const workspaces = document.querySelectorAll<HTMLButtonElement>('[data-space]')
+  const status = document.getElementById('demoState')!
+  let active = 'nodes'
+  function launch(space: string) {
+    active = space
+    status.textContent = 'Starting…'
+    document.getElementById('hint')!.textContent =
+      space === 'nodes' ? 'Tap a node to explore.' : 'Tap a team to see its agents.'
+    frame.src = space === 'nodes' ? '/demo/' : '/demo/?workspace=agents'
+    workspaces.forEach((button) =>
+      button.setAttribute('aria-pressed', String(button.dataset.space === space)),
+    )
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      frame.animate(
+        [
+          { opacity: 0, clipPath: 'inset(48% 0)' },
+          { opacity: 1, clipPath: 'inset(0)' },
+        ],
+        { duration: 380, easing: 'ease-out' },
+      )
+  }
+  window.addEventListener('message', (e) => {
+    if (e.origin !== location.origin || e.source !== frame.contentWindow) return
+    if (e.data?.type === 'glimdock-demo-ready') status.textContent = 'Sample data'
+    if (e.data?.type === 'glimdock-demo-unavailable') status.textContent = 'Unavailable'
+  })
+  document.getElementById('reset')!.onclick = () => launch(active)
+  workspaces.forEach((button) => (button.onclick = () => launch(button.dataset.space!)))
 </script>

@@ -4,11 +4,21 @@ import Layout from '../layouts/Layout.astro'
 
 <Layout title="MosaicoCam" project="mosaico-cam">
   <section class="view">
-    <div class="sample filtered"></div>
-    <div class="sample source"></div>
+    <div class="sample filtered">
+      <video playsinline muted></video>
+    </div>
+    <div class="sample source">
+      <video playsinline muted></video>
+    </div>
     <div class="shade"></div>
     <h1>MosaicoCam</h1>
     <p>Virtual camera and microphone for macOS</p>
+    <div class="local">
+      <button id="camera">Use my camera</button>
+      <span role="status" id="status">
+        Local preview only
+      </span>
+    </div>
     <div class="divider">
       <span>‹ ›</span>
     </div>
@@ -21,7 +31,7 @@ import Layout from '../layouts/Layout.astro'
       value="48"
     />
     <div class="ends">
-      <span>Sample</span>
+      <span id="before">Sample</span>
       <span>Browser grade</span>
     </div>
     <div class="grade">
@@ -31,15 +41,40 @@ import Layout from '../layouts/Layout.astro'
           <input aria-label={name} type="range" min="0" max="100" value={[38, 58, 68][i]} />
         </label>
       ))}
-      <button>Reset ↻</button>
+      <button id="reset">Reset ↻</button>
     </div>
   </section>
   <section class="page">
+    <p class="label">Audio / RNNoise</p>
+    <h2>Listen through the noise.</h2>
+    <p>
+      Switch between the original and the filtered signal as it plays. Try the synthesized vowels under
+      fan noise or open a short voice clip. The app’s noise suppressor runs here in your browser.
+    </p>
+    <div class="audio">
+      <div class="wave">
+        <canvas aria-label="Original and filtered audio levels" width="1600" height="270"></canvas>
+        <i></i>
+      </div>
+      <div class="transport">
+        <button id="listen" disabled>
+          Play sample
+        </button>
+        <div class="ab">
+          <button aria-pressed="true">Original</button>
+          <button aria-pressed="false">Filtered</button>
+        </div>
+        <button id="choose">Open audio file ↗</button>
+        <input hidden type="file" accept="audio/*" />
+      </div>
+      <output id="audio-note">Loading the filter…</output>
+    </div>
     <p class="label">macOS / Camera extension</p>
     <h2>One feed across your apps.</h2>
     <p>
-      The slider above grades an illustrated sample in your browser. The Mac app applies live filters,
-      tracks faces and cleans microphone audio before sending the result to your calls.
+      The slider grades an illustration or your own camera feed in your browser. The preview stays on
+      your device. The Mac app applies live filters, tracks faces and cleans microphone audio before
+      sending the result to your calls.
     </p>
     <img
       loading="lazy"
@@ -75,6 +110,108 @@ import Layout from '../layouts/Layout.astro'
   .sample {
     background: url(/images/bird.webp) center/cover;
     z-index: -3;
+  }
+  .sample video {
+    display: none;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scaleX(-1);
+  }
+  .view:global(.live) video {
+    display: block;
+  }
+  .view:global(.live) .source {
+    filter: none;
+  }
+  .local {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    z-index: 2;
+    margin-top: 22px;
+    width: fit-content;
+  }
+  .local button,
+  .transport button {
+    padding: 10px 18px;
+    font-size: 15px;
+    border-radius: 32px;
+    background: #120d24b0;
+    border: 1px solid #fff9;
+  }
+  .local span {
+    font-size: 13px;
+    max-width: 23ch;
+    text-shadow: 0 2px 6px black;
+  }
+  .local button:hover,
+  .transport button:hover {
+    border-color: white;
+  }
+  .view:global(.live) .local button {
+    background: #9e243b;
+  }
+  .audio {
+    padding: clamp(16px, 3vw, 34px);
+    background: #101622;
+    border: 1px solid #bbe1ff44;
+    border-radius: 22px;
+    margin-bottom: 96px;
+  }
+  .wave {
+    position: relative;
+    overflow: hidden;
+  }
+  .wave i {
+    position: absolute;
+    background: white;
+    inset: 0 auto 0 0;
+    width: 2px;
+    box-shadow: 0 0 12px white;
+  }
+  .wave canvas {
+    width: 100%;
+    height: clamp(130px, 17vw, 235px);
+    display: block;
+  }
+  .transport {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin: 24px 0 14px;
+  }
+  .transport button {
+    background: transparent;
+  }
+  .transport .ab {
+    display: flex;
+    background: #252f42;
+    border-radius: 32px;
+    padding: 4px;
+  }
+  .ab button {
+    border: 0;
+  }
+  .ab [aria-pressed='true'] {
+    background: #e5f7ff;
+    color: #101622;
+  }
+  #listen {
+    background: #96ebd4;
+    color: #14282a;
+    min-width: 9em;
+    border: none;
+    font-weight: 700;
+  }
+  #choose {
+    margin-left: auto;
+  }
+  #audio-note {
+    font-size: 14px;
+    color: #c2d6e8;
   }
   .source {
     z-index: -2;
@@ -159,10 +296,11 @@ import Layout from '../layouts/Layout.astro'
   }
   @media (max-width: 700px) {
     .view {
-      padding-top: 17svh;
+      padding-top: max(75px, 9svh);
     }
     .view p {
-      max-width: 22ch;
+      font-size: clamp(13px, 3.8vw, 16px);
+      margin-top: 5px;
     }
     h1 {
       font-size: 12vw;
@@ -180,7 +318,53 @@ import Layout from '../layouts/Layout.astro'
       bottom: 193px;
     }
     .sample {
-      background-position: 57% center;
+      background-position: 58% center;
+      top: 17%;
+      height: 85%;
+      mask-image: linear-gradient(transparent, black 14%);
+    }
+    .local {
+      margin-top: 13px;
+      gap: 10px;
+    }
+    .local button,
+    .transport button {
+      font-size: 13px;
+      padding: 9px 13px;
+    }
+    .local span {
+      font-size: 12px;
+      max-width: 19ch;
+    }
+    .view {
+      background: linear-gradient(#0b101e, #3b2b21 38%, #0d0e18 84%);
+      min-height: max(100svh, 670px);
+    }
+    .transport {
+      gap: 9px;
+    }
+    .transport button {
+      padding: 9px 11px;
+    }
+    #listen {
+      min-width: 0;
+    }
+    #choose {
+      margin: 0;
+    }
+    .view .divider span {
+      top: 64%;
+    }
+    .view .divider {
+      top: 29%;
+      bottom: 22%;
+    }
+    .grade {
+      background: #100d1cc9;
+    }
+    .view .wipe {
+      height: 50%;
+      top: 26%;
     }
     .divider {
       top: 33%;
@@ -190,8 +374,87 @@ import Layout from '../layouts/Layout.astro'
       top: 40%;
     }
   }
+  @media (max-height: 700px) and (orientation: portrait) {
+    .view {
+      min-height: 100svh;
+      padding-top: 61px;
+    }
+    .local {
+      margin-top: 8px;
+    }
+    .local button {
+      padding: 7px 10px;
+    }
+    .grade {
+      bottom: 14px;
+      padding-block: 12px;
+    }
+    .grade label,
+    .local span {
+      font-size: 12px;
+    }
+    .grade input {
+      margin-top: 5px;
+    }
+    .ends {
+      bottom: 154px;
+      font-size: 14px;
+    }
+    .view .divider span {
+      width: 42px;
+      height: 42px;
+    }
+  }
+  @media (max-height: 520px) and (orientation: landscape) {
+    .view {
+      padding: 22svh var(--pad) 122px;
+    }
+    .view h1 {
+      font-size: 5.7vw;
+    }
+    .view p {
+      font-size: 14px;
+      margin: 5px 0;
+    }
+    .local {
+      margin-top: 10px;
+    }
+    .local button {
+      font-size: 13px;
+      padding: 8px 12px;
+    }
+    .grade {
+      padding: 10px 3vw;
+      bottom: 12px;
+      gap: 0;
+      flex-wrap: nowrap;
+    }
+    .grade label {
+      width: 24%;
+      font-size: 13px;
+    }
+    .grade input {
+      margin-top: 4px;
+    }
+    .sample {
+      inset: 0;
+      height: 100%;
+    }
+    .ends {
+      bottom: 86px;
+      font-size: 13px;
+    }
+    .view .divider {
+      top: 0;
+      bottom: 0;
+    }
+    .view .divider span {
+      top: 48%;
+    }
+  }
 </style>
 <script>
+  import '../lib/audio'
   const view = document.querySelector<HTMLElement>('.view')!
   const [wipe, warm, contrast, saturation] = view.querySelectorAll('input')
   function update() {
@@ -206,9 +469,64 @@ import Layout from '../layouts/Layout.astro'
       ')'
   }
   view.oninput = update
-  view.querySelector('button')!.onclick = () => {
+  view.querySelector<HTMLButtonElement>('#reset')!.onclick = () => {
     for (const r of view.querySelectorAll('input')) r.value = r.defaultValue
     update()
   }
   update()
+  const camera = document.querySelector<HTMLButtonElement>('#camera')!
+  const videos = view.querySelectorAll('video')
+  const status = document.getElementById('status')!
+  const label = document.getElementById('before')!
+  let stream: MediaStream | undefined,
+    request = 0
+  function stop() {
+    request++
+    stream?.getTracks().forEach((t) => t.stop())
+    videos.forEach((v) => (v.srcObject = null))
+    stream = undefined
+    view.classList.remove('live')
+    label.textContent = 'Sample'
+    camera.textContent = 'Use my camera'
+    camera.disabled = false
+    status.textContent = 'Local preview only'
+  }
+  camera.onclick = async () => {
+    if (stream) return stop()
+    const ticket = ++request
+    camera.disabled = true
+    status.textContent = 'Waiting for permission…'
+    try {
+      const feed = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'user' },
+        audio: false,
+      })
+      if (ticket !== request) {
+        feed.getTracks().forEach((t) => t.stop())
+        return
+      }
+      stream = feed
+      stream.getVideoTracks()[0].onended = stop
+      await Promise.all(
+        [...videos].map((v) => {
+          v.srcObject = feed
+          return v.play()
+        }),
+      )
+      if (ticket !== request) return
+      view.classList.add('live')
+      label.textContent = 'Original'
+      status.textContent = 'Local only · no recording'
+      camera.disabled = false
+      camera.textContent = 'Stop camera'
+    } catch {
+      if (ticket !== request) return
+      stop()
+      status.textContent = 'Camera unavailable. Showing sample.'
+    }
+  }
+  window.addEventListener('pagehide', stop)
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stop()
+  })
 </script>

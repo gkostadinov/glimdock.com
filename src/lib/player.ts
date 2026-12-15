@@ -103,6 +103,7 @@ function restart() {
 document.querySelectorAll<HTMLButtonElement>('[data-play]').forEach(
   (btn) =>
     (btn.onclick = () => {
+      if (select && btn.dataset.start) select.value = btn.dataset.start
       dialog.showModal()
       worker = new Worker('/ports/worker.js', { type: 'module' })
       worker.onerror = fail
@@ -136,6 +137,11 @@ document.querySelectorAll<HTMLButtonElement>('[data-play]').forEach(
 )
 dialog.querySelector<HTMLButtonElement>('.close')!.onclick = () => dialog.close()
 dialog.onclose = () => {
+  if (auto && select && dialog.dataset.game === 'ridgeback') {
+    select.disabled = false
+    document.getElementById('info')!.textContent =
+      'Steer with ← → and use ↑ ↓ to accelerate, brake or reverse. Gamepad supported.'
+  }
   cancelAnimationFrame(frame)
   clear()
   worker?.terminate()
@@ -147,15 +153,23 @@ dialog.querySelector<HTMLButtonElement>('#restart')!.onclick = restart
 pauseButton.onclick = () => pause(!paused)
 autoButton.onclick = () => {
   auto = !auto
+  if (dialog.dataset.game === 'ridgeback' && select) {
+    select.disabled = auto
+    document.getElementById('info')!.textContent = auto
+      ? 'Autopilot follows the game’s own route. Switch it off to drive in your selected region.'
+      : 'Steer with ← → and use ↑ ↓ to accelerate, brake or reverse. Gamepad supported.'
+  }
   restart()
 }
 if (select)
   select.onchange = () => {
-    document.getElementById('info')!.textContent = [
-      'Steer with ← → and use ↑ ↓ to accelerate, brake or reverse.',
-      'Rotate with ← → and change camera height with ↑ ↓.',
-      'Use ← → to turn and ↑ ↓ to move the camera.',
-    ][select.selectedIndex]
+    auto = false
+    if (dialog.dataset.game === 'lampwork')
+      document.getElementById('info')!.textContent = [
+        'Steer with ← → and use ↑ ↓ to accelerate, brake or reverse.',
+        'Rotate with ← → and change camera height with ↑ ↓.',
+        'Use ← → to turn and ↑ ↓ to move the camera.',
+      ][select.selectedIndex]
     select.blur()
     restart()
   }

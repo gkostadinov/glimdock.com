@@ -26,9 +26,13 @@ import { rows } from '../activity.json'
             style={'--x:' + p.x + '%;--y:' + p.y + '%;--u:' + p.u + '%;--v:' + p.v + '%'}
             aria-label={p.name}
           >
+            <i aria-hidden="true">0{i + 1}</i>
             <span>{p.name} ↗</span>
           </a>
         ))}
+        <a id="screen-link" aria-label="Open preview" href="/ridgeback/" hidden>
+          <b>Drive the 4×4 ↗</b>
+        </a>
         <button
           id="crt"
           class="spot"
@@ -59,12 +63,13 @@ import { rows } from '../activity.json'
         <div class="meter">
           <i></i>
           <span>01 / 07</span>
+          <small id="desc">Off-road on ESP32</small>
         </div>
         <div aria-live="polite" id="name">
           Ridgeback
         </div>
         <a id="go" href="/ridgeback/">
-          Explore project <span>↗</span>
+          <strong id="action">Drive the 4×4</strong> <span>↗</span>
         </a>
       </div>
       <div class="arrows">
@@ -84,7 +89,7 @@ import { rows } from '../activity.json'
         ))}
       </div>
       <a class="down" href="#activity" aria-label="Scroll to activity">
-        ↓
+        <small>Scroll or pick an object</small> ↓
       </a>
     </div>
   </section>
@@ -133,7 +138,7 @@ import { rows } from '../activity.json'
     inset: 0;
     pointer-events: none;
     background:
-      radial-gradient(ellipse 62% 35% at 0% 100%, #080615ff, transparent),
+      radial-gradient(ellipse 62% 35% at 0% 100%, #080615ff, #080615c0 41%, transparent),
       linear-gradient(transparent 77%, #0c091969);
     z-index: 1;
   }
@@ -153,9 +158,7 @@ import { rows } from '../activity.json'
     translate: -50% -50%;
     transition: filter 0.7s;
   }
-  #set:global(.night) {
-    filter: brightness(0.5) saturate(0.8) hue-rotate(15deg);
-  }
+
   picture,
   img,
   canvas {
@@ -176,8 +179,8 @@ import { rows } from '../activity.json'
     position: absolute;
     left: var(--x);
     top: var(--y);
-    width: var(--w, 8%);
-    height: var(--h, 12%);
+    width: calc(var(--w, 8%) * var(--mag, 1));
+    height: calc(var(--h, 12%) * var(--mag, 1));
     min-width: 40px;
     min-height: 40px;
     translate: -50% -50%;
@@ -232,33 +235,127 @@ import { rows } from '../activity.json'
       opacity: 0.89;
     }
   }
-  .spot[aria-current='step']:not(.spot0):after {
+  .spot i {
+    pointer-events: none;
+    position: absolute;
+    left: 73%;
+    top: 5%;
+    translate: -50% -50%;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-style: normal;
+    font-size: 0;
+    width: 10px;
+    height: 10px;
+    background: #fff;
+    border: 2px solid #fff9;
+    box-shadow:
+      0 0 0 4px #25163485,
+      0 0 15px 3px #ffd19a80;
+    transition:
+      background 0.22s,
+      width 0.25s,
+      height 0.25s,
+      top 0.25s;
+  }
+  .spot4 i {
+    left: 20%;
+    top: 85%;
+  }
+  .spot1 i {
+    left: 90%;
+  }
+  .spot6 i {
+    top: 11%;
+  }
+  .spot[aria-current] i,
+  .spot:is(:hover, :focus-visible) i {
+    background: #211539e0;
+    width: 34px;
+    height: 34px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    box-shadow:
+      0 0 15px 3px #ffcf907d,
+      0 8px 18px #210c1c50;
+    border-color: white;
+  }
+  .spot[aria-current] i:before {
     content: '';
     position: absolute;
-    inset: -6px;
-    pointer-events: none;
-    border: 1.5px solid #fff9;
-    border-radius: 20%;
-    box-shadow:
-      0 0 18px #ffbc7570,
-      inset 0 0 16px #ffbf713d;
-    animation: mark 0.45s ease-out;
+    inset: -1px;
+    border-radius: 50%;
+    border: 1px solid white;
+    animation: ping 2.25s ease-out infinite;
   }
-  @keyframes mark {
-    from {
+  @keyframes ping {
+    0% {
+      opacity: 0.85;
+    }
+    75%,
+    100% {
       opacity: 0;
-      scale: 1.18;
+      scale: 1.9;
     }
-    to {
-      opacity: 1;
-      scale: 1;
-    }
+  }
+  .spot:hover:before,
+  #lamp[aria-pressed='true']:before,
+  #swifty:hover:before {
+    content: '';
+    position: absolute;
+    inset: -20%;
+    background: radial-gradient(closest-side, #ffc65b6b, transparent);
+    mix-blend-mode: screen;
+    pointer-events: none;
+  }
+  .spot0:after,
+  .spot3:after,
+  .spot4:after,
+  .spot6:after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    width: 55%;
+    aspect-ratio: 1;
+    left: -9%;
+    top: 31%;
+    background: radial-gradient(closest-side, #ffffffeb, #ffcd5e85 25%, transparent);
+    mix-blend-mode: screen;
+    animation: glow 2.2s ease-in-out infinite alternate;
+  }
+  .spot3:after {
+    width: 26%;
+    left: 34%;
+    top: 31%;
+    background: radial-gradient(closest-side, #8cdcff, #658fff99, transparent);
+    animation-duration: 1.3s;
+  }
+  .spot4:after {
+    width: 47%;
+    left: 21%;
+    top: 34%;
+  }
+  .spot6:after {
+    width: 14%;
+    left: 45%;
+    top: 54%;
+    animation-duration: 1.1s;
+  }
+  .spot:not([aria-current]):after {
+    animation-play-state: paused;
+    opacity: 0.22;
+  }
+  #lamp[aria-pressed='true']:before {
+    inset: 30% -22% -76%;
+    animation: glow 4s infinite alternate;
   }
   .spot span {
     opacity: 0;
     pointer-events: none;
     position: absolute;
-    bottom: 95%;
+    bottom: calc(100% + 24px);
     border-radius: 8px;
     padding: 7px 12px;
     font-size: 15px;
@@ -283,9 +380,6 @@ import { rows } from '../activity.json'
   }
   .spot:is(:hover, :focus-visible) {
     z-index: 4;
-    box-shadow:
-      0 0 36px #ffcd8744,
-      inset 0 0 20px #ffcd8721;
   }
   .caption,
   .arrows,
@@ -306,10 +400,31 @@ import { rows } from '../activity.json'
     font-variant-numeric: tabular-nums;
   }
   .meter i {
-    background: var(--purple);
+    background: var(--tone, #bd93ff);
     height: 6px;
     border-radius: 4px;
     width: clamp(40px, 3.2vw, 72px);
+  }
+  .meter small {
+    font-size: 0.92em;
+    color: #eee9ff;
+  }
+  #go strong {
+    font-weight: 650;
+  }
+  .down {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .down small {
+    font-size: 14px;
+  }
+  .caption {
+    pointer-events: none;
+  }
+  #go {
+    pointer-events: auto;
   }
   #name {
     font-size: clamp(44px, 4.35vw, 94px);
@@ -382,6 +497,11 @@ import { rows } from '../activity.json'
   #terminal a {
     color: white;
   }
+  @media (min-aspect-ratio: 4/5) and (max-width: 1000px) {
+    .down small {
+      display: none;
+    }
+  }
   @media (max-aspect-ratio: 4/5) {
     #set {
       aspect-ratio: 910/1728;
@@ -409,6 +529,24 @@ import { rows } from '../activity.json'
     .spot6 {
       --w: 25%;
       --h: 11%;
+    }
+    .spot i {
+      width: 8px;
+      height: 8px;
+    }
+    .spot[aria-current] i,
+    .spot:is(:hover, :focus-visible) i {
+      width: 28px;
+      height: 28px;
+      font-size: 12px;
+    }
+    .meter {
+      gap: 9px;
+      font-size: 14px;
+    }
+    .meter i {
+      width: 28px;
+      height: 4px;
     }
     .caption,
     .arrows {
@@ -439,6 +577,35 @@ import { rows } from '../activity.json'
       display: none;
     }
   }
+  @media (max-width: 380px) {
+    .caption {
+      left: 14px;
+    }
+    .arrows {
+      right: 14px;
+      gap: 6px;
+    }
+    .arrows button {
+      width: 43px;
+    }
+    #go {
+      font-size: 14px;
+      padding: 12px 14px;
+    }
+    #name {
+      font-size: clamp(28px, 8.5vw, 32px);
+      margin-bottom: 10px;
+    }
+    .meter {
+      font-size: 13px;
+    }
+  }
+  @media (max-height: 680px) and (orientation: portrait) {
+    .caption,
+    .arrows {
+      bottom: 2.5svh;
+    }
+  }
   @media (max-height: 520px) and (orientation: landscape) {
     #name {
       font-size: 29px;
@@ -455,6 +622,96 @@ import { rows } from '../activity.json'
     }
     .arrows button {
       width: 44px;
+    }
+  }
+  @media (hover: none) {
+    .spot:is(:hover, :focus-visible) span {
+      display: none;
+    }
+  }
+  canvas[hidden] {
+    display: none;
+  }
+  #set:global(.night) {
+    filter: none;
+  }
+  #set:global(.night) :is(canvas, picture) {
+    filter: brightness(0.46) saturate(0.76) hue-rotate(25deg);
+  }
+  canvas,
+  picture {
+    transition: filter 0.7s;
+  }
+  #set:global(.night) .spot:after {
+    opacity: 1;
+  }
+  #set:global(.night) .spot1:before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(closest-side, #ae87ff70, transparent);
+  }
+  #screen-link {
+    position: absolute;
+    translate: -50% -50%;
+    width: calc(18.2% * var(--mag, 1));
+    height: calc(31% * var(--mag, 1));
+    clip-path: polygon(0 11%, 87% 0, 100% 81%, 12% 100%);
+    display: grid;
+    place-items: center;
+  }
+  #screen-link[hidden] {
+    display: none;
+  }
+  #screen-link b {
+    padding: 7px 12px;
+    border-radius: 10px;
+    font-size: 15px;
+    opacity: 0;
+    background: #131023ec;
+    color: white;
+    transition: opacity 0.2s;
+  }
+  #screen-link:is(:hover, :focus-visible) {
+    background: #d6b3ff30;
+  }
+  #screen-link:is(:hover, :focus-visible) b {
+    opacity: 1;
+  }
+  .spot1:has(~ #screen-link:not([hidden])) {
+    translate: calc(-50% + 8.5% * var(--mag, 1)) -50%;
+    width: 44px;
+    height: 44px;
+    margin-left: calc(8.35% * var(--mag, 1));
+    margin-top: calc(-8.1% * var(--mag, 1));
+  }
+  .spot1:has(~ #screen-link:not([hidden])) i {
+    top: 50%;
+    left: 50%;
+    font-size: 11px;
+    width: 25px;
+    height: 25px;
+    color: white;
+    background: #312251e6;
+    border-color: #fff;
+    pointer-events: auto;
+  }
+  @media (max-aspect-ratio: 4/5) {
+    #screen-link {
+      width: calc(10% * var(--mag, 1));
+      height: calc(5.5% * var(--mag, 1));
+      clip-path: inset(0 round 5px);
+    }
+    .spot1:has(~ #screen-link:not([hidden])) {
+      margin-left: calc(6.6% * var(--mag, 1));
+      margin-top: calc(-6.3% * var(--mag, 1));
+    }
+    .spot1:has(~ #screen-link:not([hidden])) i {
+      width: 22px;
+      height: 22px;
+    }
+    #screen-link b {
+      display: none;
     }
   }
 </style>

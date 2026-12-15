@@ -20,7 +20,7 @@ for (const file of pages) {
 console.log(pages.length + ' pages, local links and activity URLs checked')
 
 // Run identical fixed-step inputs against independent instances of the release modules.
-async function drive(name, scene = 0, x = 0, y = 0) {
+async function instantiate(name) {
   const binary = new WebAssembly.Module(readFileSync('public/ports/' + name + '.wasm'))
   const create = (await import('../public/ports/' + name + '.mjs')).default
   const mod = await create({
@@ -30,6 +30,10 @@ async function drive(name, scene = 0, x = 0, y = 0) {
       return instance.exports
     },
   })
+  return mod
+}
+async function drive(name, scene = 0, x = 0, y = 0) {
+  const mod = await instantiate(name)
   assert.equal(mod._init(1, 0, scene), 240)
   let offset
   for (let frame = 0; frame < 145; frame++) offset = mod._frame(x, y, 0)
@@ -47,3 +51,28 @@ for (const name of ['ridgeback', 'lampwork']) {
 }
 assert.notEqual(await drive('lampwork', 1), await drive('lampwork', 2))
 console.log('Lampwork model and hills rendered distinct frames')
+const drives = await Promise.all([0, 1, 2, 3].map((i) => drive('ridgeback', i)))
+assert.equal(new Set(drives).size, 4, 'Four different starting regions')
+console.log('Ridgeback rendered all four regions')
+
+// Exercise the actual fixed-size frame bridge used by the audio comparison.
+const denoiser = await instantiate('noise')
+const ptr = denoiser._malloc(480 * 4)
+const block = denoiser.HEAPF32.subarray(ptr / 4, ptr / 4 + 480)
+const state = denoiser._rnnoise_create(0)
+let seed = 17,
+  inputEnergy = 0,
+  outputEnergy = 0
+for (let n = 0; n < 100; n++) {
+  for (let j = 0; j < 480; j++) {
+    seed = (seed * 16807) % 2147483647
+    block[j] = 3000 * (seed / 2147483647 - 0.5)
+    inputEnergy += block[j] ** 2
+  }
+  denoiser._rnnoise_process_frame(state, ptr, ptr)
+  outputEnergy += block.reduce((sum, v) => sum + v * v, 0)
+}
+denoiser._rnnoise_destroy(state)
+denoiser._free(ptr)
+assert.ok(outputEnergy > 0 && outputEnergy < inputEnergy * 0.5, 'RNNoise reduces steady noise')
+console.log('RNNoise processed 100 frames and attenuated the test signal')

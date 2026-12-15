@@ -1,3 +1,4 @@
+import { preview } from './display'
 import * as T from 'three'
 
 // Coordinates are surveyed from the two fixed composition plates. Construct the
@@ -14,9 +15,26 @@ export function room(
   renderer.setPixelRatio(Math.max(1.25, Math.min(2, devicePixelRatio)))
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(42, 1, 1, 240)
-  const texture = new T.Texture(image)
-  texture.colorSpace = T.SRGBColorSpace
-  const paint = new T.MeshBasicMaterial({ map: texture, side: T.DoubleSide })
+  const paint = new T.MeshBasicMaterial({ side: T.DoubleSide })
+  const lcd = preview()
+  const link = stage.querySelector<HTMLAnchorElement>('#screen-link')!
+  const specks = new T.BufferGeometry()
+  const seeds = Array.from({ length: 94 }, () => [Math.random(), Math.random(), Math.random()])
+  const coords = new T.Float32BufferAttribute(new Float32Array(seeds.length * 3), 3)
+  specks.setAttribute('position', coords)
+  const dust = new T.Points(
+    specks,
+    new T.PointsMaterial({
+      color: 0xffdfae,
+      size: 0.21,
+      transparent: true,
+      opacity: 0.48,
+      blending: T.AdditiveBlending,
+      depthWrite: false,
+    }),
+  )
+  dust.frustumCulled = false
+  scene.add(dust)
   const set = new T.Group()
   scene.add(set)
   const gem = new T.Mesh(
@@ -64,36 +82,57 @@ export function room(
     geometry.setIndex([0, 1, 2, 2, 3, 0])
     set.add(new T.Mesh(geometry, paint))
   }
+  let mobile = portrait.matches
+  let zoom = 1,
+    cx = 0.5,
+    cy = 0.5,
+    loaded = false
   function construct() {
-    const mobile = portrait.matches
-    ratio = mobile ? 910 / 1728 : 1672 / 941
+    // Each media source owns immutable pixel storage. Reusing the <picture>
+    // element here can upload a portrait frame into a landscape GPU texture.
+    if (
+      !image.complete ||
+      !image.naturalWidth ||
+      portrait.matches !== image.naturalHeight > image.naturalWidth
+    )
+      return
+    const copy = document.createElement('canvas')
+    copy.width = image.naturalWidth
+    copy.height = image.naturalHeight
+    copy.getContext('2d')!.drawImage(image, 0, 0)
+    paint.map?.dispose()
+    paint.map = new T.CanvasTexture(copy)
+    paint.map.colorSpace = T.SRGBColorSpace
+    paint.needsUpdate = true
+    mobile = portrait.matches
+    ratio = copy.width / copy.height
     camera.aspect = ratio
     camera.fov = (2 * Math.atan(0.5 / ratio) * 180) / Math.PI
     camera.updateProjectionMatrix()
     set.children.forEach((o) => (o as T.Mesh).geometry.dispose())
     set.clear()
     leds.clear()
-    texture.needsUpdate = true
     face([0, 0, 0], [100, 0, 0], [100, 100, 0], [0, 100, 0])
+    // Keep details on fronto-parallel planes, preserving the original drawing
+    // even during an extreme close-up. The diorama gets a small parallax shift.
     if (!mobile) {
-      // Table, apron, display surround, dashboard, mountain base and rear shelf.
-      face([12, 58, 4], [73, 39, 4], [91, 52, 10], [25, 76, 12])
-      face([25, 76, 12], [91, 52, 10], [91, 68, 10], [25, 94, 12])
-      face([33.6, 30, 12], [52.4, 25, 12], [55.2, 56.6, 15], [36.3, 62.3, 15])
-      face([22.6, 47, 10], [31.3, 44, 10], [33, 56.4, 13], [25, 59, 13])
-      face([65, 43, 8], [74, 30, 8], [87, 48, 9], [73, 54, 10])
-      face([47, 27, 3], [68, 25, 3], [69, 32, 5], [49, 38, 5])
+      face([12, 58, 4], [73, 39, 4], [91, 52, 4], [25, 76, 4])
+      face([33.6, 30, 12], [52.4, 25, 12], [55.2, 56.6, 12], [36.3, 62.3, 12])
+      face([22.6, 47, 10], [31.3, 44, 10], [33, 56.4, 10], [25, 59, 10])
+      face([36, 32, 14], [51.8, 28.5, 14], [54, 54, 14], [38.2, 59.1, 14])
     } else {
-      face([5, 55, 3], [96, 50, 3], [99, 58, 11], [15, 66, 12])
-      face([15, 66, 12], [99, 58, 11], [98, 73, 11], [15, 82, 12])
-      face([16, 51, 9], [32, 50, 9], [37, 57, 12], [21, 59, 12])
-      face([30, 31, 2], [92, 30, 2], [95, 36, 6], [24, 37, 6])
+      face([5, 55, 3], [96, 50, 3], [99, 58, 3], [15, 66, 3])
+      face([16, 51, 9], [32, 50, 9], [37, 57, 9], [21, 59, 9])
+      face([36.4, 38.4, 4], [45.9, 38.2, 4], [46, 43.4, 4], [36.4, 43.6, 4])
     }
+    const display = set.children.at(-1) as T.Mesh
+    display.material = lcd.material
+    display.geometry.setAttribute('uv', new T.Float32BufferAttribute([0, 1, 1, 1, 1, 0, 0, 0], 2))
     points = spots.map((s, i) =>
       position(
         parseFloat(s.style.getPropertyValue(mobile ? '--u' : '--x')),
         parseFloat(s.style.getPropertyValue(mobile ? '--v' : '--y')),
-        [12, mobile ? 2 : 14, 12, 12, 2, 4, 9, 4, 9, 2][i],
+        [4, mobile ? 4 : 14, 10, 4, 0, 0, 4, 0, 4, 0][i],
       ),
     )
     gem.position.copy(mobile ? position(78.1, 29.9, 6) : position(84.1, 29.3, 5))
@@ -103,6 +142,11 @@ export function room(
       led.position.copy(mobile ? position(39, 30.5 + j * 1.93, 6) : position(57.7, 26.4 + j * 2.85, 5))
       leds.add(led)
     }
+    cx = cy = 0.5
+    zoom = 1
+    loaded = true
+    canvas.style.visibility = 'visible'
+    resize()
   }
   function resize() {
     renderer.setSize(stage.clientWidth, stage.clientHeight, false)
@@ -110,10 +154,13 @@ export function room(
   construct()
   resize()
   new ResizeObserver(resize).observe(stage)
-  image.onload = () => {
+  image.addEventListener('load', construct)
+  portrait.addEventListener('change', () => {
+    if (portrait.matches === mobile && loaded) return
+    loaded = false
+    canvas.style.visibility = 'hidden'
     construct()
-    resize()
-  }
+  })
   stage.addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse') return
     dx = (e.clientX / innerWidth - 0.5) * 0.8
@@ -124,42 +171,104 @@ export function room(
   }
   let active = true,
     prev = 0
-  camera.position.z = 101
-  const target = new T.Vector3(),
-    screen = new T.Vector3()
+  camera.position.z = 100
+  const screen = new T.Vector3()
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  // x and y describe the optical centre of each shot, independent of the
+  // clickable anchor. Leave breathing room below the object for its caption.
+  const shots = [
+    [
+      [0.5, 0.5, 1],
+      [0.47, 0.445, 1.64],
+      [0.32, 0.53, 2.1],
+      [0.343, 0.63, 2.43],
+      [0.545, 0.31, 1.95],
+      [0.58, 0.33, 2.18],
+      [0.722, 0.438, 1.76],
+    ],
+    [
+      [0.5, 0.5, 1],
+      [0.414, 0.447, 2.21],
+      [0.356, 0.56, 1.91],
+      [0.375, 0.62, 2.21],
+      [0.535, 0.285, 1.86],
+      [0.395, 0.35, 1.84],
+      [0.667, 0.495, 1.68],
+    ],
+  ]
   function render(t: number) {
     requestAnimationFrame(render)
-    if (
-      !active ||
-      document.hidden ||
-      reduced.matches ||
-      t - prev < (entering || camera.position.distanceTo(target) > 0.05 ? 15 : 32)
-    )
-      return
-    const dt = Math.min(0.05, (t - prev) / 1000)
+    if (!active || !loaded || document.hidden || reduced.matches) return
+    let [x, y, z] = shots[Number(mobile)][index]
+    const point = points[index]
+    if (entering) {
+      z *= 1.83
+      x = 0.5 + point.x / (100 - point.z)
+      y = 0.5 - (point.y * ratio) / (100 - point.z)
+    }
+    const moving = Math.abs(z - zoom) + Math.abs(x - cx) + Math.abs(y - cy) > 0.003
+    if (t - prev < (moving ? 14 : 32)) return
+    const dt = Math.min(0.06, (t - prev) / 1000)
     prev = t
-    const zoom = entering ? 48 : index ? (portrait.matches ? 14 : 22) : 0
-    target.copy(points[index]).multiplyScalar(entering ? 0.84 : zoom / 85)
-    target.x = T.MathUtils.clamp(target.x, -zoom * 0.48, zoom * 0.48)
-    target.y = T.MathUtils.clamp(target.y, (-zoom * 0.48) / ratio, (zoom * 0.48) / ratio)
-    target.set(target.x + dx, target.y + dy, 100 - zoom)
-    camera.position.lerp(target, 1 - Math.exp(-dt * (entering ? 7 : 9)))
+    const blend = 1 - Math.exp(-dt * (entering ? 6 : 5.6))
+    zoom += (z - zoom) * blend
+    cx += (x - cx) * blend
+    cy += (y - cy) * blend
+    camera.position.x += (dx - camera.position.x) * blend
+    camera.position.y += (dy - camera.position.y) * blend
+    camera.setViewOffset(ratio, 1, (cx - 0.5 / zoom) * ratio, cy - 0.5 / zoom, ratio / zoom, 1 / zoom)
     gem.rotation.set(0.44, t * 0.0007, 0.18)
     gem.position.y += Math.sin(t * 0.002) * dt * 0.15
     leds.children.forEach((s, i) => (s.visible = Math.sin(t * 0.006 + i * 2) > -0.25))
+    seeds.forEach(([a, b, c], i) => {
+      const p = position(
+        9 + 82 * a + 1.55 * Math.cos(t * 0.00065 + b * 38),
+        72 - 57 * ((b + t * 0.000024 * (1 + c)) % 1),
+        15 + 15 * c,
+      )
+      coords.setXYZ(i, p.x, p.y, p.z)
+    })
+    coords.needsUpdate = true
+    lcd.update(t)
     renderer.render(scene, camera)
     points.forEach((p, i) => {
       screen.copy(p).project(camera)
-      spots[i].style.left = (screen.x + 1) * 50 + '%'
-      spots[i].style.top = (1 - screen.y) * 50 + '%'
+      const spot = spots[i]
+      spot.style.left = ((screen.x + 1) * 50).toFixed(3) + '%'
+      spot.style.top = ((1 - screen.y) * 50).toFixed(3) + '%'
+      spot.style.visibility =
+        Math.abs(screen.x) > 1.02 || Math.abs(screen.y) > 1.02 ? 'hidden' : 'visible'
     })
+    // The glass opens the current preview. The bezel and 02 badge stay
+    // anchored to the Mosaico project even when another tour is playing.
+    link.hidden = !lcd.material.visible || index === 1 || spots[1].style.visibility === 'hidden'
+    if (!link.hidden) {
+      link.style.left = spots[1].style.left
+      link.style.top = spots[1].style.top
+    }
+    stage.style.setProperty('--mag', zoom.toFixed(3))
   }
-  new IntersectionObserver(([entry]) => (active = entry.isIntersecting)).observe(stage)
+  function wake() {
+    lcd.wake(active && !document.hidden && !reduced.matches)
+    if (reduced.matches) {
+      canvas.hidden = true
+      link.hidden = true
+      stage.style.removeProperty('--mag')
+      for (const s of spots)
+        for (const key of ['top', 'left', 'visibility']) s.style.removeProperty(key)
+    } else canvas.hidden = false
+  }
+  new IntersectionObserver(([entry]) => {
+    active = entry.isIntersecting
+    wake()
+  }).observe(stage)
+  document.addEventListener('visibilitychange', wake)
+  reduced.addEventListener('change', wake)
   requestAnimationFrame(render)
   return {
     focus(i: number, enter = false) {
       index = i
+      lcd.select(i)
       entering = enter
     },
   }

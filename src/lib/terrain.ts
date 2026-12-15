@@ -153,7 +153,10 @@ export function mount(canvas: HTMLCanvasElement) {
   sun.position.set(7, 4, 2)
   const haze = new T.Fog(0xffb8a2, 23, 39)
   world.add(solid, wire, sun, new T.HemisphereLight(0xffe6ff, 0xd78de5, 1.3))
-  return (fraction: number, layer: number) => {
+  return (fraction: number, layer: number, angle: number) => {
+    const theta = (angle * Math.PI) / 180
+    camera.position.set(26 * Math.sin(theta), 8.5 + Math.abs(theta) * 5, 26 * Math.cos(theta))
+    camera.lookAt(0, 1.1, 0)
     const w = canvas.clientWidth,
       h = canvas.clientHeight
     if (!w || !h) return
@@ -162,7 +165,7 @@ export function mount(canvas: HTMLCanvasElement) {
       canvas.height !== Math.floor(h * gfx.getPixelRatio())
     )
       gfx.setSize(w, h, false)
-    const half = Math.max(11.25, (5.5 * w) / h)
+    const half = Math.max(11.25, (5.5 * w) / h) - Math.abs(theta) * 1.3
     camera.left = -half
     camera.right = half
     camera.top = (half * h) / w

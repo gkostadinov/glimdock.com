@@ -3,9 +3,25 @@ import Layout from '../layouts/Layout.astro'
 ---
 
 <Layout title="Swifty Home" project="swifty-home">
-  <section class="house">
+  <section class="house" data-time="1">
+    <div class="sky" aria-hidden="true"></div>
     <div class="illustration">
       <img src="/images/house.webp" alt="A cutaway house overlooking a mountain lake" />
+      <img src="/images/night.webp" class="night" alt="" />
+      <img src="/images/morning.webp" class="morning" alt="" />
+      {['library', 'bedroom', 'lounge', 'kitchen'].map((room) => (
+        <div class={'bulb ' + room} data-lit="true" aria-hidden="true">
+          <img src="/images/night.webp" alt="" />
+          <img src="/images/house.webp" alt="" />
+        </div>
+      ))}
+      <div class="sparks" aria-hidden="true">
+        {Array.from({ length: 22 }, (_, i) => (
+          <i
+            style={`left:${(i * 41) % 98}%;bottom:${(i * 3.7) % 14}%;animation-delay:-${(i * 3.3) % 6}s`}
+          ></i>
+        ))}
+      </div>
       {['Library', 'Bedroom', 'Living room', 'Kitchen'].map((name, i) => (
         <button class={'room r' + i} aria-label={name + ' light'} aria-pressed="true">
           <span>
@@ -17,7 +33,7 @@ import Layout from '../layouts/Layout.astro'
       ))}
     </div>
     <div class="controls">
-      <div>Demo home</div>
+      <div class="demo">Demo home</div>
       <h1>
         Swifty
         <br />
@@ -66,7 +82,173 @@ import Layout from '../layouts/Layout.astro'
     width: 100%;
     height: 100%;
     display: block;
-    transition: filter 0.6s;
+    position: absolute;
+    inset: 0;
+    transition: opacity 0.74s;
+  }
+  .house {
+    isolation: isolate;
+    --sky: #fdd8c5;
+    --high: #536694;
+  }
+  .house[data-time='0'] {
+    --sky: #f9f0d7;
+    --high: #7ebfdc;
+  }
+  .house[data-time='2'] {
+    --sky: #122d5c;
+    --high: #060f2c;
+    color: #fff4d3;
+  }
+  .house[data-time='2'] .controls {
+    text-shadow: 0 2px 6px #000b;
+  }
+  .house[data-time='2'] :is(output, .modes) {
+    color: #24300f;
+    text-shadow: none;
+  }
+  .sky {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, #211f52, #8877ae 26%, #f2acb0 52%, #ffce99 66%, #36325b 87%);
+  }
+  .sky:before,
+  .sky:after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transition: opacity 0.6s;
+    opacity: 0;
+  }
+  .sky:before {
+    background:
+      radial-gradient(ellipse at 12% 48%, #ffeca9, transparent 52%),
+      linear-gradient(#457fba, #9dd8ed 58%, #f8deb4);
+  }
+  .sky:after {
+    background:
+      radial-gradient(circle at 50% 50%, #ffffffa8 0 1px, transparent 1.5px) 0 0/193px 137px,
+      radial-gradient(circle at 20% 5%, #ffffff7a 0 1px, transparent 1.5px) 0 0/127px 103px,
+      linear-gradient(#020821, #193364 44%, #07204a 60%);
+  }
+  [data-time='0'] .sky:before,
+  [data-time='2'] .sky:after {
+    opacity: 1;
+  }
+  .night,
+  .morning,
+  .bulb img {
+    opacity: 0;
+  }
+  [data-time='2'] .night,
+  [data-time='0'] .morning,
+  [data-time='1'] [data-lit='false'] img:first-child,
+  :is([data-time='0'], [data-time='2']) [data-lit='true'] img:last-child {
+    opacity: 1;
+  }
+  .house[data-time='0'] .bulb img:last-child {
+    filter: brightness(1.09) saturate(0.95);
+    opacity: 0;
+  }
+  .house[data-time='0'] .bulb[data-lit='true'] img:last-child {
+    opacity: 0.67;
+  }
+  .bulb {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .bulb img {
+    transition: opacity 0.48s;
+  }
+  .library {
+    clip-path: polygon(32% 36%, 48.5% 7%, 65.8% 17%, 65.8% 50%, 32% 50%);
+  }
+  .bedroom {
+    clip-path: polygon(65.8% 17%, 93% 32%, 93% 50%, 65.8% 50%);
+  }
+  .lounge {
+    clip-path: polygon(32% 50%, 67.5% 50%, 67.5% 85%, 32% 82%);
+  }
+  .kitchen {
+    clip-path: polygon(67.5% 50%, 93% 50%, 93% 86%, 67.5% 85%);
+  }
+  .sparks {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .sparks i {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    box-shadow: 0 0 7px 2px #ffc144;
+    background: #fff2b0;
+    border-radius: 50%;
+    opacity: 0;
+    animation: firefly 6s ease-in-out infinite;
+  }
+  @keyframes firefly {
+    35% {
+      opacity: 0.9;
+      translate: 9px -16px;
+    }
+    65% {
+      opacity: 0.3;
+      translate: -8px -35px;
+    }
+    100% {
+      opacity: 0;
+      translate: 2px -50px;
+    }
+  }
+  [data-time='0'] .sparks {
+    display: none;
+  }
+  .demo {
+    font-size: clamp(16px, 1.35vw, 25px);
+  }
+  .controls {
+    transition: color 0.45s;
+  }
+  .room span {
+    transition:
+      background 0.28s,
+      scale 0.25s,
+      box-shadow 0.3s;
+  }
+  .room:hover span {
+    scale: 1.13;
+  }
+  .room:focus-visible span {
+    outline: 3px solid orange;
+    outline-offset: 3px;
+  }
+  .room[aria-pressed='true'] span {
+    color: #fff3b7;
+    background: #8b5210b0;
+    border-color: #fff8df;
+  }
+  .room[aria-pressed='false'] span {
+    color: white;
+    background: #09152cc9;
+  }
+  .room:active span {
+    scale: 0.91;
+  }
+  @media (min-aspect-ratio: 6/5) and (max-width: 1070px) {
+    .controls .modes {
+      font-size: 12px;
+    }
+    .modes button {
+      padding-inline: 0.5em;
+    }
+    .controls {
+      margin-left: 2.5%;
+    }
+    .controls output {
+      font-size: 12px;
+    }
   }
   .controls {
     position: relative;
@@ -118,10 +300,6 @@ import Layout from '../layouts/Layout.astro'
   .room:focus-visible span {
     background: #d58829;
   }
-  .room[aria-pressed='false'] {
-    backdrop-filter: saturate(0.35);
-    background: #121535bf;
-  }
   .room[aria-pressed='false'] span {
     box-shadow: none;
     opacity: 0.72;
@@ -157,12 +335,14 @@ import Layout from '../layouts/Layout.astro'
       display: flex;
       flex-direction: column-reverse;
       justify-content: end;
-      gap: 3vh;
-      background: linear-gradient(#2e4670, #ffced0 28%, #ffdebd 53%);
+      gap: 0;
     }
     .controls {
       text-align: center;
-      margin: 100px auto 0;
+      margin: 82px auto 0;
+      flex: 1;
+      align-content: center;
+      padding-bottom: 12px;
     }
     .controls h1 {
       font-size: clamp(50px, 11vw, 90px);
@@ -171,12 +351,44 @@ import Layout from '../layouts/Layout.astro'
     output {
       margin: 12px auto;
     }
+    .controls {
+      color: #fff;
+      text-shadow: 0 2px 14px #1d142e;
+    }
+    [data-time='0'] .controls {
+      color: #162d38;
+      text-shadow: 0 3px 20px #fff;
+    }
+    :is(output, .modes) {
+      color: #24300f;
+      text-shadow: none;
+    }
+    .controls h1 {
+      font-size: clamp(54px, min(15vw, 9svh), 98px);
+    }
     .illustration {
-      mask-image: linear-gradient(transparent, black 10%);
+      clip-path: polygon(
+        0 53%,
+        24.8% 53%,
+        31% 45%,
+        31% 41%,
+        25% 38%,
+        48.35% 2.4%,
+        69.2% 13.1%,
+        69.2% 3.4%,
+        72.8% 2%,
+        75.5% 3.4%,
+        75.5% 16.3%,
+        100% 29%,
+        100% 100%,
+        0 100%
+      );
       position: relative;
       width: 140%;
       align-self: flex-end;
-      height: 50svh;
+      height: clamp(48svh, 99vw, 59svh);
+      width: 144%;
+      flex: none;
     }
     .room span {
       width: 38px;
@@ -191,6 +403,26 @@ import Layout from '../layouts/Layout.astro'
       min-height: 52vw;
     }
   }
+  @media (max-height: 705px) and (orientation: portrait) {
+    .controls {
+      margin-top: 56px;
+      padding-bottom: 5px;
+    }
+    .controls h1 {
+      font-size: clamp(36px, 7svh, 50px);
+      margin: 7px auto 10px;
+    }
+    .demo {
+      font-size: 14px;
+    }
+    output {
+      margin: 8px auto 0;
+      font-size: 12px;
+    }
+    .illustration {
+      height: 51svh;
+    }
+  }
 </style>
 <script>
   const rooms = [...document.querySelectorAll<HTMLButtonElement>('.room')]
@@ -200,18 +432,17 @@ import Layout from '../layouts/Layout.astro'
     [true, true, true, true],
     [false, false, false, false],
   ]
+  const house = document.querySelector<HTMLElement>('.house')!
+  const bulbs = document.querySelectorAll<HTMLElement>('.bulb')
+  let time = 1
   function update() {
     const on = rooms.map((b) => b.getAttribute('aria-pressed') === 'true')
-    const active = scenes.findIndex((s) => s.every((v, i) => v === on[i]))
+    const active = scenes[time].every((v, i) => v === on[i]) ? time : -1
     modes.forEach((b, i) => b.setAttribute('aria-pressed', String(i === active)))
     const n = on.filter(Boolean).length
     document.querySelector('output')!.textContent = n + ' light' + (n === 1 ? '' : 's') + ' on'
-    document.querySelector<HTMLElement>('.illustration img')!.style.filter =
-      active === 0
-        ? 'brightness(1.12) saturate(.72)'
-        : active === 2
-          ? 'brightness(.67) hue-rotate(15deg)'
-          : 'none'
+    house.dataset.time = String(time)
+    bulbs.forEach((b, i) => (b.dataset.lit = String(on[i])))
   }
   rooms.forEach(
     (b) =>
@@ -223,6 +454,7 @@ import Layout from '../layouts/Layout.astro'
   modes.forEach(
     (b, i) =>
       (b.onclick = () => {
+        time = i
         rooms.forEach((r, j) => r.setAttribute('aria-pressed', String(scenes[i][j])))
         update()
       }),

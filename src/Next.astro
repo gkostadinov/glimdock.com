@@ -1,0 +1,176 @@
+---
+import projects from './projects.json'
+const { project } = Astro.props
+const sequence = [0, 6, 2, 1, 3, 4, 5]
+const current = sequence.indexOf(projects.findIndex((p) => p.id === project))
+const next = sequence[(current + 1) % sequence.length]
+const p = projects[next]
+const image = ['ridge', 'sky', 'bench', 'bird', 'house', '', ''][next]
+---
+
+<a class="next" data-next={p.id} href={'/' + p.id + '/'}>
+  {image && <img loading="lazy" src={'/images/' + image + '.webp'} alt="" />}
+  {next === 5 && (
+    <svg viewBox="0 0 640 280" fill="none" aria-hidden="true">
+      {['#73ffda', '#b0a1ff', '#eb8bff', '#ff9eae', '#ffc577'].map((stroke, i) => (
+        <g stroke={stroke}>
+          {Array.from({ length: 11 }, (_, j) => (
+            <path
+              d={`M0 140C124 140 119 ${i * 51 + 38} 231 ${i * 51 + 38} S 367 ${i * 45 - 25 + j * 12} 460 ${i * 51 + 38} S520 140 640 140`}
+              opacity=".55"
+            />
+          ))}
+        </g>
+      ))}
+    </svg>
+  )}
+  {next === 6 && (
+    <svg viewBox="0 0 640 280" fill="none" aria-hidden="true">
+      {Array.from({ length: 26 }, (_, j) => (
+        <polyline
+          stroke={j < 11 ? '#de5913' : '#673e42'}
+          points={Array.from({ length: 64 }, (_, i) =>
+            [
+              i * 10,
+              198 +
+                j * 2.7 -
+                (186 - 3 * j) * Math.exp(-(((i - 31 - j * 0.27) / 9) ** 2)) -
+                86 * Math.exp(-(((i - 50 + j * 0.24) / 8) ** 2)) +
+                7 * Math.sin(i + j * 0.3),
+            ].join(','),
+          ).join(' ')}
+        />
+      ))}
+    </svg>
+  )}
+  <div>
+    <p class="label">{project === 'ridgeback' ? 'Inside the renderer' : 'Next in the workshop'}</p>
+    <h2>
+      {p.name} <span>→</span>
+    </h2>
+    <p>{p.description}</p>
+  </div>
+</a>
+<style>
+  .next {
+    display: flex;
+    align-items: center;
+    min-height: clamp(280px, 32vw, 620px);
+    position: relative;
+    overflow: hidden;
+    padding: 70px max(var(--pad), calc(50vw - 600px));
+    isolation: isolate;
+    color: white;
+    background: #0a0a18;
+  }
+  img,
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: -2;
+    transition: scale 1s cubic-bezier(0.17, 0.8, 0.24, 1);
+  }
+  .next:after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, #09061ef0 0%, #08031cab 44%, transparent);
+    z-index: -1;
+  }
+  .next:hover :is(img, svg) {
+    scale: 1.07;
+  }
+  .next[data-next='lampwork'] {
+    color: #261814;
+    background-color: #f8eddb;
+    background-image:
+      linear-gradient(#98533114 1px, transparent 1px),
+      linear-gradient(90deg, #98533114 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+  .next[data-next='lampwork']:after {
+    background: linear-gradient(90deg, #f8eddb, transparent);
+  }
+  [data-next='lampwork'] h2 {
+    font:
+      500 clamp(38px, 6.6vw, 110px) 'IBM Plex Mono',
+      monospace;
+    text-transform: lowercase;
+  }
+  svg {
+    width: 56%;
+    left: auto;
+    right: 2%;
+    animation: breathe 5s infinite alternate ease-in-out;
+  }
+  @keyframes breathe {
+    to {
+      transform: translateY(-3%) scaleY(1.09);
+    }
+  }
+  .next[data-next='glimdock-mosaico'] {
+    color: #261737;
+  }
+  .next[data-next='glimdock-mosaico']:after {
+    background: linear-gradient(90deg, #fbd7ee, #ffbddd88 48%, transparent);
+  }
+  h2 {
+    font-size: clamp(38px, 6.6vw, 110px);
+    margin-bottom: 14px;
+  }
+  h2 span {
+    display: inline-block;
+    transition: translate 0.3s;
+  }
+  .next:hover span {
+    translate: 16% 0;
+  }
+  .label {
+    margin-bottom: 16px;
+  }
+  p:last-child {
+    font-size: clamp(16px, 1.7vw, 28px);
+    max-width: 29ch;
+  }
+  [data-next='swifty-home'] h2 {
+    font-family: Georgia, serif;
+    font-weight: 400;
+  }
+  [data-next='ridgeback'] img {
+    transform: scaleX(-1);
+    object-position: 70% 61%;
+  }
+  [data-next='mosaico-cam'] img {
+    object-position: center 29%;
+  }
+  @media (max-width: 680px) {
+    .next {
+      padding-block: 52px;
+      align-items: end;
+      min-height: 350px;
+    }
+    .next:after {
+      background: linear-gradient(transparent, #0b061ccf 70%);
+    }
+    .next[data-next='lampwork']:after {
+      background: linear-gradient(transparent, #f8eddb 72%);
+    }
+    .next[data-next='glimdock-mosaico']:after {
+      background: linear-gradient(transparent, #fbd7ee 70%);
+    }
+    svg {
+      width: 95%;
+      height: 58%;
+      top: 0;
+    }
+    p:last-child {
+      font-size: 15px;
+    }
+    .next[data-next='ridgeback'] img {
+      object-position: 28% center;
+    }
+  }
+</style>

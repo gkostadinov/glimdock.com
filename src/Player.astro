@@ -1,4 +1,5 @@
 ---
+import regions from './regions.json'
 const { game } = Astro.props
 const ridge = game === 'ridgeback'
 ---
@@ -12,7 +13,13 @@ const ridge = game === 'ridgeback'
     <div class="console">
       <p class="label">{ridge ? 'Ridgeback' : 'Lampwork'} / WASM</p>
       <h2>{ridge ? 'Free drive' : 'Engine lab'}</h2>
-      {!ridge && (
+      {ridge ? (
+        <select aria-label="Starting region">
+          {regions.map((name, i) => (
+            <option value={i}>{name}</option>
+          ))}
+        </select>
+      ) : (
         <select aria-label="Scene">
           <option value="0">Drive</option>
           <option value="1">Model</option>
@@ -132,7 +139,30 @@ const ridge = game === 'ridgeback'
       margin-top: 12px;
     }
     select {
-      margin: 0 12px 0 0;
+      margin: 0 10px 0 0;
+      padding: 7px 9px;
+      font-size: 13px;
+    }
+    output {
+      font-size: 11px;
+    }
+    .tools button {
+      font-size: 14px;
+    }
+    canvas {
+      width: min(100%, 44dvh);
+    }
+    @media (max-width: 375px) {
+      output {
+        display: block;
+        margin-top: 6px;
+      }
+      .tools button {
+        padding: 6px 10px;
+      }
+      .controls button {
+        height: 46px;
+      }
     }
   }
   @media (max-height: 540px) and (orientation: landscape) {

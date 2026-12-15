@@ -22,6 +22,13 @@ import '@fontsource/ibm-plex-mono/latin-500.css'
       </div>
       <input type="range" min="0" max="100" value="38" aria-label="Wireframe comparison" />
     </div>
+    <div class="benchline">
+      <output>Frame · Warm light and haze</output>
+      <label>
+        Orbit <input aria-label="Orbit the mountain" type="range" min="-48" max="48" value="0" />
+        <span>0°</span>
+      </label>
+    </div>
     <div class="dock">
       <div class="stages" aria-label="Rendering stage">
         {['Geometry', 'Lighting', 'Fog', 'Frame'].map((s, i) => (
@@ -101,7 +108,27 @@ import '@fontsource/ibm-plex-mono/latin-500.css'
     height: 100%;
     display: block;
   }
-  input {
+  .benchline {
+    position: absolute;
+    inset: auto var(--pad) 14%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: clamp(12px, 1vw, 18px);
+  }
+  .benchline label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .benchline span {
+    min-width: 4ch;
+  }
+  .benchline input {
+    accent-color: #ed6107;
+    width: clamp(96px, 11vw, 200px);
+  }
+  .diagram input {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -195,8 +222,16 @@ import '@fontsource/ibm-plex-mono/latin-500.css'
     color: #181116;
   }
   @media (max-aspect-ratio: 1/1) {
+    .benchline {
+      inset: auto var(--pad) 26%;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .diagram {
+      translate: 0 -4svh;
+    }
     .intro {
-      top: 16%;
+      top: 13%;
     }
     .diagram {
       top: 29%;
@@ -225,6 +260,14 @@ import '@fontsource/ibm-plex-mono/latin-500.css'
     }
   }
   @media (max-height: 520px) {
+    .benchline {
+      top: 18%;
+      bottom: auto;
+      justify-content: end;
+    }
+    .benchline output {
+      display: none;
+    }
     .intro {
       top: 19%;
     }
@@ -242,6 +285,38 @@ import '@fontsource/ibm-plex-mono/latin-500.css'
       font-size: 14px;
     }
   }
+  @media (max-height: 700px) and (orientation: portrait) {
+    .dock {
+      bottom: 2.6%;
+      gap: 16px;
+    }
+    .dock .cta {
+      font-size: 14px;
+    }
+    .benchline {
+      bottom: 23%;
+      gap: 1px;
+      font-size: 11px;
+    }
+    .diagram {
+      translate: 0 -4.5svh;
+    }
+  }
+  @media (max-height: 520px) and (orientation: landscape) {
+    .diagram {
+      top: 18%;
+      bottom: 20%;
+    }
+    .dock {
+      bottom: 2.6%;
+    }
+    .intro {
+      top: 22%;
+    }
+    .benchline {
+      top: 20%;
+    }
+  }
 </style>
 <script>
   import { mount } from '../lib/terrain'
@@ -249,16 +324,52 @@ import '@fontsource/ibm-plex-mono/latin-500.css'
   const range = diagram.querySelector('input')!
   const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-layer]')]
   try {
+    const orbit = document.querySelector<HTMLInputElement>('.benchline input')!
+    const output = document.querySelector('output')!
+    const angle = document.querySelector<HTMLElement>('.benchline span')!
     const draw = mount(diagram.querySelector('canvas')!)
     let layer = 3
+    let animation = 0,
+      rotation = 0
     const update = () => {
       diagram.style.setProperty('--pos', range.value + '%')
-      draw(range.valueAsNumber / 100, layer)
+      draw(range.valueAsNumber / 100, layer, rotation)
+      angle.textContent = Math.round(rotation) + '°'
+    }
+    const motion = matchMedia('(prefers-reduced-motion: reduce)')
+    function turn(target: number, duration = 650) {
+      cancelAnimationFrame(animation)
+      const initial = rotation,
+        start = performance.now()
+      const frame = (now: number) => {
+        const t = motion.matches ? 1 : Math.min(1, (now - start) / duration)
+        rotation = initial + (target - initial) * (1 - (1 - t) ** 3)
+        orbit.value = String(Math.round(rotation))
+        update()
+        if (t < 1) animation = requestAnimationFrame(frame)
+      }
+      animation = requestAnimationFrame(frame)
+    }
+    orbit.oninput = () => {
+      cancelAnimationFrame(animation)
+      rotation = orbit.valueAsNumber
+      update()
     }
     range.oninput = update
+    if (!motion.matches) {
+      rotation = -23
+      turn(0, 1800)
+    }
     for (const [i, b] of buttons.entries())
       b.onclick = () => {
         layer = i
+        output.textContent = [
+          'Geometry · Flat triangle colors',
+          'Lighting · Faceted surfaces',
+          'Fog · Depth fades into haze',
+          'Frame · Warm light and haze',
+        ][i]
+        turn([-31, 28, -14, 0][i])
         buttons.forEach((el) => el.setAttribute('aria-pressed', String(el === b)))
         update()
       }
@@ -267,6 +378,7 @@ import '@fontsource/ibm-plex-mono/latin-500.css'
   } catch {
     diagram.innerHTML =
       '<img src="/images/land3.webp" alt="View from Frost Pass" style="display:block;height:85%;max-width:90%;object-fit:contain;margin:auto"/>'
+    document.querySelector<HTMLElement>('.benchline')!.style.display = 'none'
     document.querySelector<HTMLElement>('.stages')!.style.display = 'none'
   }
 </script>

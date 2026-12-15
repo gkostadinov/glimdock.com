@@ -31,23 +31,55 @@ function strand(i: number, j: number) {
 
 <Layout title="Kordlet" project="kordlet">
   <section class="score">
-    <h1>Kordlet</h1>
-    <p>One task. Multiple coding agents.</p>
-    <div class="output">
-      <span>&gt;</span> <output>Build a dark mode for the dashboard.</output>
+    <div class="intro">
+      <div>
+        <h1>Kordlet</h1>
+        <p>One task. Multiple coding agents.</p>
+        <div class="prompt">&gt; Build a dark mode for the dashboard.</div>
+      </div>
+      <figure class="preview" aria-label="Sample dashboard preview">
+        <figcaption>
+          Dashboard <span>Original</span>
+        </figcaption>
+        <div class="dashboard">
+          <div>
+            Visits <strong>8,462</strong>
+          </div>
+          <svg viewBox="0 0 180 56" role="img" aria-label="Visits trend rising">
+            <defs>
+              <linearGradient id="tint" x2="0" y2="100%">
+                <stop stop-color="currentColor" stop-opacity=".4" />
+                <stop offset="1" stop-color="currentColor" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M1 43 L19 35 33 39 61 19 78 28 93 23 111 33 145 9 163 13 179 2 V56H1Z"
+              fill="url(#tint)"
+            />
+            <path
+              d="M1 43 L19 35 33 39 61 19 78 28 93 23 111 33 145 9 163 13 179 2"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="3"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </div>
+      </figure>
     </div>
-    <div class="lines">
+    <div class="lines" role="group" aria-label="Jump to a stage">
       <svg viewBox="0 0 1200 340" preserveAspectRatio="none" fill="none" aria-hidden="true">
         {stages.map((_, i) => (
-          <g stroke={colors[i]}>
+          <g stroke={colors[i]} style={'--color:' + colors[i]}>
             {Array.from({ length: 18 }, (_, j) => (
               <path
-                pathLength="1"
+                vector-effect="non-scaling-stroke"
                 d={strand(i, j)}
                 opacity={j === 0 ? 1 : 0.28}
                 stroke-width={j === 0 ? 2.3 : 0.85}
               />
             ))}
+            <circle class="packet" r="6" fill="white" stroke-width="3" />
           </g>
         ))}
         <circle cx="10" cy="170" r="7" fill="#dbfff6" />
@@ -59,10 +91,20 @@ function strand(i: number, j: number) {
         </button>
       ))}
     </div>
+    <div class="readout">
+      <output aria-live="polite">Start the demo or select a stage.</output>
+      <div class="decision" role="group" aria-label="Review dashboard" hidden>
+        <button id="approve">Approve</button>
+        <button id="revise">Request changes</button>
+      </div>
+    </div>
     <div class="row">
-      <button id="replay">▶　Play demo</button>
+      <button id="replay">▶ Play demo</button>
       <input type="range" min="0" max="100" value="0" aria-label="Replay progress" />
       <span>Sample task</span>
+      <button id="reset" aria-label="Restart demo" title="Restart demo">
+        ↺
+      </button>
     </div>
   </section>
   <section class="page">
@@ -86,46 +128,97 @@ function strand(i: number, j: number) {
     display: flex;
     flex-direction: column;
   }
+  .intro {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+  }
   h1 {
-    font-size: clamp(72px, 10vw, 160px);
+    font-size: clamp(72px, 9.5vw, 160px);
   }
   .score p {
-    font-size: clamp(20px, 2.7vw, 50px);
-    margin: 10px 0 22px;
+    font-size: clamp(20px, 2.4vw, 48px);
+    margin: 8px 0 16px;
   }
-  .output,
+  .prompt,
   .lines,
-  .score .row {
+  .score .row,
+  .readout,
+  figcaption {
     font:
-      500 clamp(14px, 1.5vw, 25px) 'IBM Plex Mono',
+      500 clamp(14px, 1.35vw, 23px) 'IBM Plex Mono',
       monospace;
   }
-  .output {
+  .prompt {
     color: #7bffda;
-    min-height: 2.6em;
   }
-  .output:after {
-    content: '';
-    display: inline-block;
-    width: 0.61em;
-    height: 1em;
-    vertical-align: middle;
-    background: currentColor;
-    animation: blink 1s steps(2) infinite;
+  .preview {
+    width: clamp(276px, 29vw, 500px);
+    padding: clamp(12px, 1.6vw, 24px);
+    margin: 0;
+    border-radius: 20px;
+    background: #dfe3ff0a;
+    border: 1px solid #dfe3ff2b;
   }
-  @keyframes blink {
-    50% {
-      opacity: 0.15;
-    }
+  figcaption {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: clamp(13px, 1.1vw, 18px);
+    margin-bottom: 12px;
+  }
+  figcaption span {
+    color: #bfc0d6;
+  }
+  .dashboard {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #efedfc;
+    color: #252440;
+    padding: clamp(12px, 1.35vw, 24px);
+    border-radius: 12px;
+    font-size: 14px;
+    transition:
+      background 0.5s,
+      color 0.5s,
+      box-shadow 0.5s;
+  }
+  .dashboard strong {
+    display: block;
+    font-size: clamp(24px, 2.5vw, 40px);
+    line-height: 1.15;
+  }
+  .dashboard svg {
+    width: 57%;
+    color: #6740b9;
+    transition: color 0.5s;
+  }
+  .dark .dashboard {
+    background: #21213c;
+    color: #cdcae9;
+  }
+  .dark svg {
+    color: #b0a1ff;
+  }
+  .contrast .dashboard {
+    background: #030409;
+    color: white;
+    box-shadow: 0 0 0 1px #73ffda99;
+  }
+  .contrast svg,
+  .merged figcaption span {
+    color: #73ffda;
   }
   .lines {
     position: relative;
     background: repeating-linear-gradient(90deg, #ffffff14 0 1px, transparent 1px 8.33%);
-    margin: 2vh 0 5vh;
+    margin: 3svh 0 1.6svh;
     flex: 1;
     min-height: 230px;
   }
-  svg {
+  .lines svg {
     position: absolute;
     width: 100%;
     height: 100%;
@@ -139,6 +232,7 @@ function strand(i: number, j: number) {
     transform: translateY(-56%);
     background: #0b0b15;
     padding: 6px 12px;
+    min-height: 44px;
     border-radius: 12px;
   }
   .track:hover,
@@ -149,105 +243,414 @@ function strand(i: number, j: number) {
   g {
     transition: opacity 0.32s;
   }
-  g path {
-    stroke-dasharray: 1;
-    stroke-dashoffset: 0;
-    animation: draw 1.6s ease-out forwards;
+  .lines:not(.started) g path {
+    stroke-dasharray: calc(100vw + 100svh);
+    animation: unfold 1.4s ease-out backwards;
   }
-  g:nth-child(2) path {
-    animation-delay: 0.15s;
-  }
-  g:nth-child(3) path {
-    animation-delay: 0.3s;
-  }
-  g:nth-child(4) path {
-    animation-delay: 0.45s;
-  }
-  g:nth-child(5) path {
-    animation-delay: 0.6s;
-  }
-  @keyframes draw {
+  @keyframes unfold {
     from {
-      stroke-dashoffset: 0.85;
+      stroke-dashoffset: calc(100vw + 100svh);
     }
     to {
       stroke-dashoffset: 0;
     }
   }
-  .lines:has([aria-pressed='true']) g:not(.active) {
-    opacity: 0.25;
+  .packet {
+    visibility: hidden;
+    filter: drop-shadow(0 0 7px var(--color));
+  }
+  .lines.started g:not(.active) {
+    opacity: 0.38;
+  }
+  .active .packet {
+    visibility: visible;
   }
   .score .row {
-    font-size: clamp(14px, 1.3vw, 22px);
+    font-size: clamp(14px, 1.2vw, 22px);
+    gap: clamp(8px, 2vw, 30px);
+  }
+  .readout {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 62px;
+    gap: 12px;
+  }
+  output {
+    color: var(--stage, #cdcadf);
+    text-wrap: balance;
+  }
+  .decision:not([hidden]) {
+    display: flex;
+    gap: 9px;
+  }
+  .decision button {
+    border-radius: 100px;
+    border: 1px solid #ffffff60;
+    padding: 8px 17px;
+    white-space: nowrap;
+    font:
+      650 clamp(14px, 1.15vw, 19px) Space,
+      sans-serif;
+  }
+  #approve {
+    background: #73ffda;
+    color: #111126;
+    border-color: #73ffda;
+  }
+  .decision button:hover {
+    box-shadow: 0 0 18px #73ffda42;
+  }
+  .score .row button,
+  .decision button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  #reset {
+    font-size: 26px;
+  }
+  #replay {
+    min-width: 11ch;
+    text-align: left;
+  }
+  .score .row button:hover {
+    color: #73ffda;
   }
   input {
     accent-color: #74ffcc;
     flex: 1;
     min-width: 40px;
+    height: 44px;
+    cursor: pointer;
   }
   .row span {
     opacity: 0.73;
   }
-  @media (max-width: 600px) {
-    .score .row {
-      gap: 9px;
-      font-size: 12px;
+  @media (max-width: 800px) {
+    .score {
+      padding-top: 78px;
+      padding-bottom: 2svh;
     }
-    .output {
-      min-height: 4em;
+    .intro {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 16px;
+    }
+    h1 {
+      font-size: clamp(56px, 15vw, 80px);
+    }
+    .score p {
+      margin: 6px 0 10px;
+      font-size: clamp(17px, 5vw, 24px);
+    }
+    .prompt {
+      font-size: clamp(12px, 3.55vw, 16px);
+    }
+    .preview {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+    }
+    figcaption {
+      display: block;
+      margin: 0;
+      font-size: 13px;
+    }
+    figcaption span {
+      display: block;
+      margin-top: 3px;
+    }
+    .dashboard {
+      flex: 1;
+      font-size: 12px;
+      padding: 8px 12px;
+    }
+    .dashboard strong {
+      font-size: 21px;
+    }
+    .dashboard svg {
+      max-height: 48px;
+      width: 53%;
     }
     .track {
       left: 8%;
     }
+    .lines {
+      margin: 2svh 0 1svh;
+    }
+    .lines svg {
+      filter: none;
+    }
+    .row span {
+      display: none;
+    }
+    .readout {
+      flex-direction: column;
+      align-items: start;
+      gap: 5px;
+      justify-content: center;
+      min-height: 92px;
+    }
+    .decision button {
+      padding: 8px 13px;
+    }
+    .score .row {
+      font-size: 13px;
+    }
+  }
+  @media (max-height: 700px) and (orientation: portrait) {
+    .score {
+      padding: 64px var(--pad) 12px;
+    }
+    .score h1 {
+      font-size: 40px;
+    }
+    .score p {
+      font-size: 16px;
+      margin: 4px 0;
+    }
+    .intro {
+      gap: 8px;
+    }
+    .preview {
+      padding: 6px 10px;
+    }
+    .dashboard {
+      padding: 5px 10px;
+    }
+    .lines {
+      min-height: 198px;
+      margin: 10px 0 3px;
+    }
+    .track {
+      min-height: 36px;
+      font-size: 12px;
+    }
+    .prompt,
+    .readout {
+      font-size: 12px;
+    }
+    .readout {
+      min-height: 78px;
+    }
+  }
+  @media (max-height: 540px) and (orientation: landscape) and (min-width: 700px) {
+    .score {
+      display: grid;
+      grid-template-columns: minmax(230px, 36%) 1fr;
+      grid-template-rows: 1fr auto auto;
+      gap: 6px 24px;
+      padding: 62px var(--pad) 12px;
+    }
+    .intro {
+      flex-direction: column;
+      justify-content: center;
+      align-items: start;
+      gap: 10px;
+      grid-row: 1/4;
+    }
+    .score h1 {
+      font-size: 42px;
+    }
+    .score p {
+      margin: 6px 0;
+      font-size: 16px;
+    }
+    .preview {
+      width: 100%;
+      padding: 9px 12px;
+    }
+    .preview figcaption {
+      margin-bottom: 5px;
+    }
+    .dashboard {
+      padding: 5px 10px;
+    }
+    .dashboard strong {
+      font-size: 22px;
+    }
+    .dashboard svg {
+      max-height: 48px;
+    }
+    .prompt,
+    .readout,
+    .score .row {
+      font-size: 12px;
+    }
+    .readout {
+      min-height: 32px;
+      gap: 8px;
+    }
+    .lines {
+      min-height: 188px;
+      margin: 0;
+    }
+    .track {
+      font-size: 12px;
+      min-height: 34px;
+    }
+    .decision button {
+      font-size: 12px;
+      padding: 6px 11px;
+    }
   }
 </style>
 <script>
-  const stages = [...document.querySelectorAll<HTMLButtonElement>('.track')]
-  const messages = [
-    'Plan the theme switch and check existing colors.',
-    'Add dark tokens and save the selected theme.',
-    'Check contrast and reload the saved preference.',
-    'Review the changes and approve the patch.',
-    'Merge the sample patch. Demo complete.',
-  ]
-  const groups = document.querySelectorAll('.lines g')
-  const player = document.getElementById('replay')!
-  const range = document.querySelector<HTMLInputElement>('.score input')!
-  let timer = 0
-  function stop() {
-    clearInterval(timer)
-    timer = 0
-    player.textContent = '▶　Replay demo'
-  }
-  function render() {
-    const i = Math.min(4, Math.floor(+range.value / 20))
-    document.querySelector('output')!.textContent = messages[i]
-    stages.forEach((s, j) => {
-      s.setAttribute('aria-pressed', String(i === j))
-      groups[j].classList.toggle('active', i === j)
+  const root = document.querySelector<HTMLElement>('.score')!
+  const lines = root.querySelector('.lines')!
+  const tracks = [...lines.querySelectorAll<HTMLButtonElement>('.track')]
+  const paths = [...lines.querySelectorAll<SVGPathElement>('g path:first-child')]
+  const packets = lines.querySelectorAll<SVGCircleElement>('.packet')
+  const preview = root.querySelector('figure')!
+  const caption = preview.querySelector('span')!
+  const output = root.querySelector('output')!
+  const player = root.querySelector<HTMLButtonElement>('#replay')!
+  const range = root.querySelector('input')!
+  const decision = root.querySelector<HTMLElement>('.decision')!
+  const approve = root.querySelector<HTMLButtonElement>('#approve')!
+  const revise = root.querySelector<HTMLButtonElement>('#revise')!
+  const motion = matchMedia('(prefers-reduced-motion: reduce)')
+  const lengths = paths.map((p) => p.getTotalLength())
+  let frame = 0
+  let position = 0
+  let revision = false
+  let approved = false
+  let lastState = ''
+  // The paths stretch to fill the chart. Counter-scale dots so packets stay round.
+  new ResizeObserver(([entry]) => {
+    const { width, height } = entry.contentRect
+    if (!width || !height) return
+    lines.querySelectorAll('circle').forEach((dot) => {
+      const x = dot.cx.baseVal.value,
+        y = dot.cy.baseVal.value
+      dot.style.transformOrigin = x + 'px ' + y + 'px'
+      dot.style.scale = 1200 / width + ' ' + 340 / height
     })
-    if (+range.value >= 100) stop()
+  }).observe(lines)
+  const review = 60
+
+  function stop() {
+    cancelAnimationFrame(frame)
+    frame = 0
+    player.textContent = position === 100 ? '▶ Replay' : position === 0 ? '▶ Play demo' : '▶ Resume'
   }
-  range.oninput = render
-  stages.forEach(
-    (s, i) =>
-      (s.onclick = () => {
-        range.value = String(i * 20)
-        render()
-      }),
-  )
-  player.onclick = () => {
-    if (timer) {
-      stop()
-      player.textContent = '▶　Resume'
-      return
+  function render(next: number) {
+    position = Math.min(next, approved ? 100 : review)
+    const pending = position === review && !approved
+    const stage = position === 0 ? -1 : Math.min(4, Math.floor(position / 20))
+    const finished = position === 100
+    range.value = String(Math.floor(position))
+    if (pending || finished) stop()
+    if (pending) player.textContent = 'Choose ↑'
+    if (stage >= 0) {
+      const t = motion.matches || pending ? 0.7 : Math.min((position - stage * 20) / 20, 1)
+      const point = paths[stage].getPointAtLength(lengths[stage] * t)
+      packets[stage].style.translate = point.x + 'px ' + point.y + 'px'
     }
-    if (+range.value === 100) range.value = '0'
-    render()
-    player.textContent = 'Ⅱ　Pause'
-    timer = window.setInterval(() => {
-      range.stepUp()
-      render()
-    }, 140)
+    const state = [stage, finished, pending, revision].join('/')
+    if (state === lastState) return
+    lastState = state
+    lines.classList.toggle('started', stage >= 0)
+    tracks.forEach((track, i) => {
+      track.setAttribute('aria-pressed', String(i === stage))
+      packets[i].parentElement!.classList.toggle('active', i === stage)
+    })
+    decision.hidden = !pending
+    revise.hidden = revision
+    if (stage < 0) output.style.removeProperty('--stage')
+    else output.style.setProperty('--stage', tracks[stage].style.getPropertyValue('--color'))
+    const messages = [
+      'Plan · Find the dashboard’s theme settings.',
+      revision
+        ? 'Build · Darken the panel and brighten the chart.'
+        : 'Build · Apply dark colors to the dashboard.',
+      revision
+        ? 'Test · The new colors pass the contrast check.'
+        : 'Test · Dark mode survives a reload.',
+      pending
+        ? revision
+          ? 'Review · Approve the higher contrast?'
+          : 'Review · Approve or ask for higher contrast?'
+        : 'Review · Approved. Preparing the merge.',
+      'Merge · Apply the patch to the sample dashboard.',
+    ]
+    output.textContent = finished
+      ? 'Merged · ' + (revision ? 'High contrast' : 'Dark mode') + ' is live in the demo.'
+      : (messages[stage] ?? 'Start the demo or select a stage.')
+    preview.classList.toggle('dark', stage >= 1)
+    preview.classList.toggle('contrast', stage >= 1 && revision)
+    preview.classList.toggle('merged', finished)
+    caption.textContent = finished
+      ? 'Merged ✓'
+      : stage < 1
+        ? 'Original'
+        : revision
+          ? 'Contrast ↑'
+          : 'Dark mode'
   }
+  function play(start: number) {
+    stop()
+    render(start)
+    if ((position === review && !approved) || position === 100) return
+    let previous = performance.now()
+    function tick(now: number) {
+      const next = position + Math.min(now - previous, 100) / 120
+      previous = now
+      render(next)
+      if (frame) frame = requestAnimationFrame(tick)
+    }
+    player.textContent = 'Ⅱ Pause'
+    frame = requestAnimationFrame(tick)
+  }
+  function reset() {
+    stop()
+    approved = revision = false
+    render(0)
+    stop()
+  }
+  function seek(value: number) {
+    stop()
+    if (value <= review) approved = false
+    if (value < 20) revision = false
+    render(value)
+    if (decision.hidden) stop()
+  }
+  range.oninput = () => seek(+range.value)
+  tracks.forEach((track, i) => {
+    track.onclick = () => seek(Math.max(1, i * 20))
+    track.onkeydown = (e) => {
+      if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return
+      e.preventDefault()
+      const target =
+        tracks[
+          (i + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1) + tracks.length) %
+            tracks.length
+        ]
+      target.focus()
+      target.click()
+    }
+  })
+  player.onclick = () => {
+    if (frame) return stop()
+    if (!decision.hidden) return approve.focus()
+    if (position === 100) reset()
+    play(Math.max(1, position))
+  }
+  approve.onclick = () => {
+    approved = true
+    play(review)
+    player.focus({ preventScroll: true })
+  }
+  revise.onclick = () => {
+    revision = true
+    play(20)
+    player.focus({ preventScroll: true })
+  }
+  root.querySelector<HTMLButtonElement>('#reset')!.onclick = reset
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && frame) stop()
+  })
+  render(0)
 </script>
