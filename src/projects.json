@@ -1,0 +1,65 @@
+[
+  {
+    "id": "ridgeback",
+    "name": "Ridgeback",
+    "description": "An off-road expedition on ESP32.",
+    "x": 61.6,
+    "y": 49,
+    "u": 52,
+    "v": 55
+  },
+  {
+    "id": "glimdock-mosaico",
+    "name": "Glimdock Mosaico",
+    "description": "A pocket desktop for ESP-Mosaico.",
+    "x": 43.8,
+    "y": 43.2,
+    "u": 41,
+    "v": 41
+  },
+  {
+    "id": "glimdock",
+    "name": "Glimdock",
+    "description": "Your homelab on a touchscreen.",
+    "x": 27.4,
+    "y": 51.5,
+    "u": 26,
+    "v": 54
+  },
+  {
+    "id": "mosaico-cam",
+    "name": "MosaicoCam",
+    "description": "A virtual camera and microphone for macOS.",
+    "x": 32,
+    "y": 62,
+    "u": 36,
+    "v": 61
+  },
+  {
+    "id": "swifty-home",
+    "name": "Swifty Home",
+    "description": "A smart home hub that stays in your house.",
+    "x": 54,
+    "y": 11,
+    "u": 53,
+    "v": 14
+  },
+  {
+    "id": "kordlet",
+    "name": "Kordlet",
+    "description": "One task. Multiple coding agents.",
+    "x": 56,
+    "y": 29,
+    "u": 35,
+    "v": 32
+  },
+  {
+    "id": "lampwork",
+    "name": "Lampwork",
+    "description": "A software 3D engine for ESP32.",
+    "x": 75,
+    "y": 41,
+    "u": 75,
+    "v": 49
+  }
+]

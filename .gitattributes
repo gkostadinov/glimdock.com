@@ -1,0 +1,4 @@
+public/demo/** linguist-vendored
+public/ports/*.mjs linguist-generated
+public/demo/emulator/LICENSES.txt whitespace=-blank-at-eol
+public/Space-Grotesk-OFL.txt whitespace=-blank-at-eol

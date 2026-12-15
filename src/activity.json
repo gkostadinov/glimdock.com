@@ -1,0 +1,348 @@
+{
+  "updated": "2026-12-15T14:18:12.843Z",
+  "rows": [
+    {
+      "id": "ridgeback",
+      "kind": "commits",
+      "url": "https://github.com/gkostadinov/ridgeback/commit/ea20ac988124e875275151051b2f99f570dae808",
+      "title": "The store's first cover shows the truck crossing Red Mesa at sunset, and the title screen moves to the end",
+      "date": "2026-12-14T16:54:29Z"
+    },
+    {
+      "id": "lampwork",
+      "kind": "commits",
+      "url": "https://github.com/gkostadinov/lampwork/commit/2028733649f181fa3cc2de07df5ee273d197b82b",
+      "title": "The docs drop the dated not-yet-on-a-chip list and other internal remarks",
+      "date": "2026-12-13T13:39:53Z"
+    },
+    {
+      "id": "lampwork",
+      "kind": "releases",
+      "url": "https://github.com/gkostadinov/lampwork/releases/tag/v0.1.1",
+      "title": "v0.1.1",
+      "date": "2026-12-13T13:34:30Z"
+    },
+    {
+      "id": "lampwork",
+      "kind": "commits",
+      "url": "https://github.com/gkostadinov/lampwork/commit/74d1c8a2765cd92214cd1ec9c48be06c47623bdb",
+      "title": "Version 0.1.1 publishes to PyPI and the ESP Component Registry from a GitHub release, and the docs install Lampwork from there",
+      "date": "2026-12-13T13:30:15Z"
+    },
+    {
+      "id": "ridgeback",
+      "kind": "commits",
+      "url": "https://github.com/gkostadinov/ridgeback/commit/6f4968689f5f478977d6484077280c394a3c4866",
+      "title": "The store page leads with the game's hook, groups its features, and links the source and the Lampwork engine, under a 3D open-world title",
+      "date": "2026-12-13T13:18:23Z"
+    },
+    {
+      "id": "lampwork",
+      "kind": "releases",
+      "url": "https://github.com/gkostadinov/lampwork/releases/tag/v0.1.0",
+      "title": "v0.1.0",
+      "date": "2026-12-10T22:13:43Z"
+    },
+    {
+      "id": "ridgeback",
+      "kind": "releases",
+      "url": "https://github.com/gkostadinov/ridgeback/releases/tag/v0.4.0",
+      "title": "v0.4.0",
+      "date": "2026-12-10T22:09:20Z"
+    },
+    {
+      "id": "lampwork",
+      "kind": "commits",
+      "url": "https://github.com/gkostadinov/lampwork/commit/31d2ca799d0d845c7616b9e09f5711db1499af5b",
+      "title": "Lampwork's changelog dates 0.1.0, and its no-clone uvx and install lines name the v0.1.0 tag, which a test keeps in step with VERSION",
+      "date": "2026-12-10T22:08:01Z"
+    },
+    {
+      "id": "kordlet",
+      "kind": "commits",
+      "url": "https://github.com/gkostadinov/kordlet/commit/32769bdb3a18c7735e437d8e556807814acc480e",
+      "title": "Time the concierge's own share of the first-token budget, not the loopback connect it waits on: the controller test the_answer_arrives_within_the_first_token_budget_against_a_fake_endpoint timed the whole answer, model call included, against FIRST_TOKEN_BUDGET (1.5 s) and failed in a full workspace run on 2026-12-10 (1.73 s, then 1.92 s) and in 7 of 8 parallel runs of the controller suite, while it takes 0.09 s alone. Timestamps on both ends put the time in the call's connect: the fake endpoint accepted the connection at once, the test process's connect() returned up to 1.8 s later, and the request then arrived at once. Python, nc and a fresh C client connecting at the same moment were not held, and 60 parallel runs of the test alone never failed, so the hold is the host's (most likely its network filter) and grows with the connections the suite's other tests open; the concierge does nothing in that window. The test, renamed the_session_takes_a_small_share_of_the_first_token_budget_against_a_fake_endpoint, now times each model call through a small Timed wrapper and checks the session's own share, everything but the call, against a fifth of the budget, leaving most of it to the provider; building the HTTP request and parsing the answer count with the call, and the failure message gives both times. A 400 ms wait added before the session's first call fails it (own share 407 ms). Under the same load the old test failed 3 of 18 suite runs and the new one 0 of 18 (0 of 42 in all). FIRST_TOKEN_BUDGET and the session code are unchanged.",
+      "date": "2026-12-10T21:52:42Z"
+    },
+    {
+      "id": "ridgeback",
+      "kind": "commits",
+      "url": "https://github.com/gkostadinov/ridgeback/commit/07cbe567ecd58223460a7f42dedf8545ac1ebd5f",
+      "title": "The readme's engine section links Lampwork's getting-started guide, docs index and MCP setup page",
+      "date": "2026-12-10T15:35:53Z"
+    },
+    {
+      "id": "lampwork",
+      "kind": "commits",
+      "url": "https://github.com/gkostadinov/lampwork/commit/1819d1c816de791637a8a8921ccb4bdc29f9c25b",
+      "title": "Lampwork's README, FAQ, changelog and game contract give Ridgeback's board frame rate as its own measured table does, 24 to 30 frames a second",
+      "date": "2026-12-10T15:33:28Z"
+    },
+    {
+      "id": "lampwork",
+      "kind": "commits",
+      "url": "https://github.com/gkostadinov/lampwork/commit/98b6b5dd17fa0f89db361de1db4d621b8e5d2f87",
+      "title": "The generated mcp-tools page shows the .mcp.json that lampwork new really writes and says a project made through uvx gets none",
+      "date": "2026-12-10T15:23:53Z"
+    },
+    {
+      "id": "ridgeback",
+      "kind": "commits",
+      "url": "https://github.com/gkostadinov/ridgeback/commit/98dea43ab1b6a40ec3ffdf7486bc45fc2b63ba5d",
+      "title": "make_media.py and AGENTS.md say another ImageMagick or FreeType may move the social preview's words",
+      "date": "2026-12-10T15:11:45Z"
+    },
+    {
+      "id": "ridgeback",
+      "kind": "commits",
+      "url": "https://github.com/gkostadinov/ridgeback/commit/0336610e78f0b30c04055c3d2ca1fa40e38cffdf",
+      "title": "The readme's licence section lists NOTICE's parts one to a line, Lampwork's template pictures among them",
+      "date": "2026-12-10T15:10:37Z"
+    },
+    {
+      "id": "kordlet",
+      "kind": "commits",
+      "url": "https://github.com/gkostadinov/kordlet/commit/7b5c3339758ce43e7cfa91e6663db0aaf457a313",
+      "title": "Read and drop an oversized brainstorm upload before refusing it, so the refusal arrives instead of a broken connection: the attachment route refused a body declared over 10 MB before reading a byte, and a socket closed with megabytes unread is reset, which can throw away the 400 before the client reads it. Under load the client then saw a transport error, not \"The file is larger than 10 MB\"; that failed the compat-v1 test a_mismatched_empty_oversized_or_unsupported_file_is_refused_with_a_clear_error in a full workspace run on 2026-12-10 and in 11 of 60 parallel runs of its binary. The owner's oversized body (role and project are still checked first) is now read and dropped up to its declared length, at most 40 MB and 30 s, then refused as before; a larger declared body is still refused unread. 0 failures in 120 parallel runs after the change. Two unit tests pin the bound: a body declared over 40 MB is refused without being read, and a body shorter than declared ends the drain (ATTACH-UPLOAD-FLAKE-01).",
+      "date": "2026-12-10T13:59:43Z"
+    },
+    {
+      "id": "kordlet",
+      "kind": "commits",
+      "url": "https://github.com/gkostadinov/kordlet/commit/f07a42bc52c5138e2ea661df78f5b4b5bfc47b09",
+      "title": "Let the owner move a brainstorm to Trash and restore it from the web app and the mobile app: the controller has had owner-only soft delete and restore since the v1 port (`POST /api/v1/brainstorms/<id>/delete` and `/restore`, which keep the draft with its conversation, plan and attachments and cancel a running round), but neither UI called them, so a failed planning round could not be cleared. On the web, a draft's header has Delete, which asks in place (\"Move this brainstorm to Trash? ... you can restore it from Trash\", Move to Trash / Keep, Escape closes it); the list has a Trash view (`GET /api/v1/brainstorms?deleted=1`) with Restore on each draft, and a draft deleted elsewhere shows In Trash in its open panel with Restore and the composer off. On mobile, the brainstorm's Details sheet has Delete brainstorm with the same confirmation inline (no second modal over the sheet), a deleted draft shows a Trash note with Restore brainstorm and no composer, and the project's Trash screen lists deleted brainstorms (`api.brainstorms(project, true)`) with Restore and Open conversation. Both send `{idempotency_key}` and keep the key of an unconfirmed delete or restore until the controller confirms it or a read shows it done, as card delete does: mobile's `taskLifecycle` is now one helper for both kinds, since a restored draft's reply drops `deleted_at` where a card's has it as null (the card check is unchanged). Web tests cover the paths, key reuse, in-flight dedupe and refusal of unconfirmed answers; mobile tests cover the client's paths, bodies and Trash query, the draft lifecycle and the screens' wording. Checked in Chromium against `kordlet-demo`: confirm, Keep and Escape, delete of a thinking round, Trash, restore, and a delete made elsewhere (BRAINSTORM-TRASH-01).",
+      "date": "2026-12-10T11:53:51Z"
+    },
+    {
+      "id": "kordlet",
+      "kind": "commits",
+      "url": "https://github.com/gkostadinov/kordlet/commit/b166b597f9abc85b284665aaab2a5cc875460d6e",
+      "title": "Refuse work on a brainstorm draft in Trash: only `attach` refused a draft with `deleted_at`, while `update` (plan, title, target branch, autopilot and ci_autofix edits), `message` (which starts a planning round, or queues a follow-up question on a committed draft), `retry` and `commit` (which adds the plan's cards to To do) never looked at it, as in v1, so any API client (an older app, a brain over `/api/v1/brainstorms`, a script) could message, edit, retry or even commit a deleted draft although both UIs lock it. The five actions now share one check, `not_in_trash`, made right after the draft is read and before any check of its state (revision, committed, active round, readiness), and refuse with the conflict `attach` gave, \"This brainstorm is in Trash; restore it first\", journalling nothing and storing no receipt, so the key is not spent; after `restore` they work again. A request accepted before the delete still replays its stored receipt and starts no work: each action looks its idempotency key up before it reads the draft, and the brainstorm routes submit without a writer-level key. The owner and body-shape refusals keep their place before the check. `delete`, `restore` and the read views are unchanged, the module documentation flags the difference from v1, and no conformance scenario, route test or parity test pinned v1's acceptance (BRAINSTORM-TRASH-01).",
+      "date": "2026-12-09T15:34:11Z"
+    },
+    {
+      "id": "kordlet",
+      "kind": "commits",
+      "url": "https://github.com/gkostadinov/kordlet/commit/011daee4078a3da95792e6f88aa1f974ae4c1bda",
+      "title": "Move serde_json from 1.0.154 to 1.0.157 and serde, serde_core and serde_derive from 1.0.229 to 1.0.230, in the workspace and in the packaging spike, which pins and locks the same versions: three advisories against serde_json 1.0.154 (RUSTSEC-2026-0649 RawValue from a Map skips JSON validation, RUSTSEC-2026-0650 a `bool` map key can produce a non-UTF-8 error message, RUSTSEC-2026-0659 parsing a Value from untrusted input can overflow the stack; fixed in 1.0.156 and 1.0.157) and the yanking of serde 1.0.229 upstream made cargo deny, and with it every card's Test step, fail on main with an unchanged lock file (DENY-SERDE-01).",
+      "date": "2026-12-09T12:13:49Z"
+    },
+    {
+      "id": "glimdock-mosaico",
+      "kind": "commits",
+      "url": "https://github.com/gkostadinov/glimdock-mosaico/commit/9befed5efdf6c36252fa8317baa8923dcdbae540",
+      "title": "Webcam: no auto-lock while it runs, and its memory back when it stops",
+      "date": "2026-12-07T10:37:35Z"
+    },
+    {
+      "id": "ridgeback",
+      "kind": "releases",
+      "url": "https://github.com/gkostadinov/ridgeback/releases/tag/v0.3.0",
+      "title": "v0.3.0",
+      "date": "2026-12-04T00:16:08Z"
+    },
+    {
+      "id": "ridgeback",
+      "kind": "releases",
+      "url": "https://github.com/gkostadinov/ridgeback/releases/tag/v0.2.0",
+      "title": "v0.2.0",
+      "date": "2026-12-02T20:26:34Z"
+    },
+    {
+      "id": "glimdock-mosaico",
+      "kind": "commits",
+      "url": "https://github.com/gkostadinov/glimdock-mosaico/commit/a655c7691b104557cd00076f5ffff4baae7a49d2",
+      "title": "Games: Ridgeback has moved to its own repository",
+      "date": "2026-11-30T13:33:54Z"
+    },
+    {
+      "id": "glimdock-mosaico",
+      "kind": "commits",
+      "url": "https://github.com/gkostadinov/glimdock-mosaico/commit/b87f48be279477d6bd25430b01c8705f32fa32f4",
+      "title": "Ridgeback: a skyline mark for every region, the snow goal seen from the first camps, clearer locked trucks",
+      "date": "2026-11-30T13:23:19Z"
+    },
+    {
+      "id": "glimdock-mosaico",
+      "kind": "commits",
+      "url": "https://github.com/gkostadinov/glimdock-mosaico/commit/bd42a42bb0fc50f1ceadee431e489fc4983bad98",
+      "title": "Ridgeback: fix the firmware build (a locked truck's note buffer)",
+      "date": "2026-11-30T13:11:08Z"
+    },
+    {
+      "id": "glimdock-mosaico",
+      "kind": "commits",
+      "url": "https://github.com/gkostadinov/glimdock-mosaico/commit/74901389df3f0fe759d90a0cc4a459140f015a31",
+      "title": "Ridgeback: steadier far landmarks (no pop, never stale), pointed far peaks, truck progress on the card",
+      "date": "2026-11-30T13:10:01Z"
+    },
+    {
+      "id": "swifty-home",
+      "kind": "commits",
+      "url": "https://github.com/gkostadinov/swifty-home/commit/71468a26c146c34285591ff79aabfb700ea95749",
+      "title": "Check every field of the switch's catalog entry as a display sees it",
+      "date": "2026-11-28T18:01:08Z"
+    },
+    {
+      "id": "swifty-home",
+      "kind": "commits",
+      "url": "https://github.com/gkostadinov/swifty-home/commit/980442a07cc5c1a35a642dadedaca2b46a9c2ef3",
+      "title": "Let a plugin's own action run with a tap, and share it in full with one person",
+      "date": "2026-11-28T18:00:26Z"
+    },
+    {
+      "id": "swifty-home",
+      "kind": "commits",
+      "url": "https://github.com/gkostadinov/swifty-home/commit/310ff16f7bdf31d55fb4b71910f5b746772b61f3",
+      "title": "Share a device with one person or one display: a level of their own",
+      "date": "2026-11-28T17:32:12Z"
+    },
+    {
+      "id": "glimdock",
+      "kind": "commits",
+      "url": "https://github.com/gkostadinov/glimdock/commit/c44ccf2ffa0d19649d46ba25bc082ce6828975a6",
+      "title": "Machine control docs: add or remove a machine later",
+      "date": "2026-11-28T16:56:00Z"
+    },
+    {
+      "id": "glimdock",
+      "kind": "commits",
+      "url": "https://github.com/gkostadinov/glimdock/commit/0e98fc1fe73296194424808a461715a020813fc8",
+      "title": "Machine control: a Proxmox task that finished with warnings succeeded",
+      "date": "2026-11-28T16:21:47Z"
+    },
+    {
+      "id": "glimdock",
+      "kind": "commits",
+      "url": "https://github.com/gkostadinov/glimdock/commit/3ef7eb123c5100ef95475e7c3ea65a55f4419512",
+      "title": "Add opt-in machine control for enrolled devices",
+      "date": "2026-11-28T15:57:44Z"
+    },
+    {
+      "id": "swifty-home",
+      "kind": "commits",
+      "url": "https://github.com/gkostadinov/swifty-home/commit/d6d77e88b513a42b539eaca4729bc7270822d527",
+      "title": "Put lights back to white: light.white, white scenes and white brightness",
+      "date": "2026-11-28T14:31:30Z"
+    },
+    {
+      "id": "swifty-home",
+      "kind": "commits",
+      "url": "https://github.com/gkostadinov/swifty-home/commit/6c29640f3593d9b5a3b2628aebc35b6cdc3711fd",
+      "title": "Update url to 2.5.9 for RUSTSEC-2026-0592",
+      "date": "2026-11-28T14:06:40Z"
+    },
+    {
+      "id": "mosaico-cam",
+      "kind": "releases",
+      "url": "https://github.com/gkostadinov/mosaico-cam/releases/tag/v0.2.2",
+      "title": "v0.2.2",
+      "date": "2026-11-27T18:35:23Z"
+    },
+    {
+      "id": "mosaico-cam",
+      "kind": "commits",
+      "url": "https://github.com/gkostadinov/mosaico-cam/commit/891c44e09db9646794cec5b9e31089648542f4d0",
+      "title": "0.2.2: temporal denoise",
+      "date": "2026-11-27T18:33:46Z"
+    },
+    {
+      "id": "mosaico-cam",
+      "kind": "commits",
+      "url": "https://github.com/gkostadinov/mosaico-cam/commit/3caee59cb0aaab62b7d1e20803870166473af478",
+      "title": "Denoise across frames: keeps skin texture",
+      "date": "2026-11-27T18:31:14Z"
+    },
+    {
+      "id": "mosaico-cam",
+      "kind": "releases",
+      "url": "https://github.com/gkostadinov/mosaico-cam/releases/tag/v0.2.1",
+      "title": "v0.2.1",
+      "date": "2026-11-27T18:27:56Z"
+    },
+    {
+      "id": "mosaico-cam",
+      "kind": "commits",
+      "url": "https://github.com/gkostadinov/mosaico-cam/commit/0be7b15804cd49cbb052b7e83148486a8df0063d",
+      "title": "0.2.1: inspector fits its column on every tab",
+      "date": "2026-11-27T18:26:08Z"
+    },
+    {
+      "id": "mosaico-cam",
+      "kind": "releases",
+      "url": "https://github.com/gkostadinov/mosaico-cam/releases/tag/v0.2.0",
+      "title": "v0.2.0",
+      "date": "2026-11-27T18:19:46Z"
+    },
+    {
+      "id": "mosaico-cam",
+      "kind": "commits",
+      "url": "https://github.com/gkostadinov/mosaico-cam/commit/c4a58d6c0b57841d9bb699d5ebb8920f23bc63ca",
+      "title": "Release 0.2.0: screenshots, notarized release script, fixes",
+      "date": "2026-11-27T18:17:49Z"
+    },
+    {
+      "id": "mosaico-cam",
+      "kind": "commits",
+      "url": "https://github.com/gkostadinov/mosaico-cam/commit/c1e05fc965176dff6afe7c1454c392d9d13f9948",
+      "title": "Microphone with neural noise removal, and a redesigned window",
+      "date": "2026-11-27T18:02:24Z"
+    },
+    {
+      "id": "glimdock",
+      "kind": "commits",
+      "url": "https://github.com/gkostadinov/glimdock/commit/baa992c4dc4358095ccde5808fcaa0ddb726db49",
+      "title": "Use appliance uptime for CyberPower UPS queries",
+      "date": "2026-11-17T00:58:05Z"
+    },
+    {
+      "id": "glimdock",
+      "kind": "commits",
+      "url": "https://github.com/gkostadinov/glimdock/commit/bd79b00ba163660e23b6d6045b8368be7191f6ab",
+      "title": "Add direct CyberPower UPS telemetry to SNMP agents",
+      "date": "2026-11-17T00:56:18Z"
+    },
+    {
+      "id": "swifty-home",
+      "kind": "releases",
+      "url": "https://github.com/gkostadinov/swifty-home/releases/tag/v0.1.0",
+      "title": "v0.1.0",
+      "date": "2026-11-11T13:59:06Z"
+    },
+    {
+      "id": "glimdock",
+      "kind": "releases",
+      "url": "https://github.com/gkostadinov/glimdock/releases/tag/v0.5.7",
+      "title": "v0.5.7",
+      "date": "2026-10-21T16:33:08Z"
+    },
+    {
+      "id": "glimdock",
+      "kind": "releases",
+      "url": "https://github.com/gkostadinov/glimdock/releases/tag/v0.5.6",
+      "title": "v0.5.6",
+      "date": "2026-10-14T12:09:54Z"
+    },
+    {
+      "id": "glimdock",
+      "kind": "releases",
+      "url": "https://github.com/gkostadinov/glimdock/releases/tag/v0.5.5",
+      "title": "v0.5.5",
+      "date": "2026-10-14T01:31:59Z"
+    },
+    {
+      "id": "glimdock",
+      "kind": "releases",
+      "url": "https://github.com/gkostadinov/glimdock/releases/tag/v0.5.4",
+      "title": "v0.5.4",
+      "date": "2026-10-14T00:33:40Z"
+    },
+    {
+      "id": "glimdock",
+      "kind": "releases",
+      "url": "https://github.com/gkostadinov/glimdock/releases/tag/v0.5.3",
+      "title": "v0.5.3",
+      "date": "2026-10-13T20:15:22Z"
+    }
+  ]
+}

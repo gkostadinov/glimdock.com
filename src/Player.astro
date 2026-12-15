@@ -1,0 +1,159 @@
+---
+const { game } = Astro.props
+const ridge = game === 'ridgeback'
+---
+
+<dialog id="player" aria-label="Browser player" data-game={game}>
+  <button class="close" aria-label="Close player">
+    ×
+  </button>
+  <div class="player">
+    <canvas width="240" height="240" aria-label="Native game output"></canvas>
+    <div class="console">
+      <p class="label">{ridge ? 'Ridgeback' : 'Lampwork'} / WASM</p>
+      <h2>{ridge ? 'Free drive' : 'Engine lab'}</h2>
+      {!ridge && (
+        <select aria-label="Scene">
+          <option value="0">Drive</option>
+          <option value="1">Model</option>
+          <option value="2">Hills</option>
+        </select>
+      )}
+      <p id="info">Steer with ← → and use ↑ ↓ to accelerate, brake or reverse. Gamepad supported.</p>
+      <output>Starting…</output>
+      <div class="controls">
+        {['Left', 'Right', 'Down', 'Up'].map((key, i) => (
+          <button aria-label={key} data-key={'Arrow' + key}>
+            {['←', '→', '↓', '↑'][i]}
+          </button>
+        ))}
+      </div>
+      <div class="tools">
+        <button id="restart">Reset</button>
+        <button id="pause">Pause</button>
+        <button id="auto" aria-pressed="false">
+          Autopilot
+        </button>
+      </div>
+    </div>
+  </div>
+</dialog>
+<style>
+  #player {
+    width: min(980px, 96vw);
+    padding: 24px;
+    color: white;
+    background: #100e20;
+  }
+  .player {
+    display: grid;
+    grid-template-columns: 55% 1fr;
+    gap: 26px;
+    align-items: center;
+  }
+  canvas {
+    width: 100%;
+    image-rendering: pixelated;
+    background: #080715;
+    border-radius: 12px;
+  }
+  h2 {
+    font-size: clamp(34px, 4vw, 60px);
+  }
+  .console {
+    padding-right: 25px;
+  }
+  #info {
+    margin: 18px 0;
+    font-size: 16px;
+    color: #c5bfd5;
+  }
+  .controls,
+  .tools {
+    margin-top: 20px;
+    display: flex;
+    gap: 6px;
+    justify-content: space-between;
+  }
+  .controls button {
+    touch-action: none;
+    user-select: none;
+    flex: 1;
+    background: #332a4b;
+    font-size: 24px;
+    height: 60px;
+    border-radius: 12px;
+    -webkit-touch-callout: none;
+  }
+  .controls button:active,
+  .controls button.on,
+  .tools [aria-pressed='true'] {
+    background: #7042d6;
+  }
+  .tools button,
+  select {
+    font-size: 15px;
+    border-radius: 18px;
+    border: 1px solid #fff4;
+    padding: 8px 12px;
+    color: #fff;
+    background: #1a162e;
+  }
+  select {
+    margin-top: 14px;
+  }
+  output {
+    color: #cdb4ff;
+    font: 13px monospace;
+  }
+  @media (max-width: 760px) and (orientation: portrait) {
+    .player {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    #player {
+      padding: 48px 14px 18px;
+    }
+    .console {
+      width: 100%;
+      padding: 0;
+    }
+    canvas {
+      width: min(100%, 48dvh);
+    }
+    .label,
+    #info,
+    h2 {
+      display: none;
+    }
+    .controls,
+    .tools {
+      margin-top: 12px;
+    }
+    select {
+      margin: 0 12px 0 0;
+    }
+  }
+  @media (max-height: 540px) and (orientation: landscape) {
+    #player {
+      padding: 12px;
+    }
+    .player {
+      grid-template-columns: min(45vw, 80dvh) auto;
+    }
+    .console {
+      padding-right: 40px;
+    }
+    #info,
+    h2 {
+      display: none;
+    }
+    .controls button {
+      height: 45px;
+    }
+  }
+</style>
+<script>
+  import './lib/player'
+</script>

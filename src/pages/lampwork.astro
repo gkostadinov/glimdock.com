@@ -1,0 +1,272 @@
+---
+import Layout from '../layouts/Layout.astro'
+import Player from '../Player.astro'
+import '@fontsource/ibm-plex-mono/latin-500.css'
+---
+
+<Layout
+  title="Lampwork"
+  project="lampwork"
+  light
+  summary="Take apart a rendered mountain scene, then run Lampwork’s C++ examples."
+>
+  <section class="paper">
+    <div class="intro">
+      <h1>lampwork</h1>
+      <p>A software 3D engine for ESP32</p>
+    </div>
+    <div class="diagram">
+      <canvas aria-label="Interactive diagram of a mountain landscape"></canvas>
+      <div class="split">
+        <span>‹ ›</span>
+      </div>
+      <input type="range" min="0" max="100" value="38" aria-label="Wireframe comparison" />
+    </div>
+    <div class="dock">
+      <div class="stages" aria-label="Rendering stage">
+        {['Geometry', 'Lighting', 'Fog', 'Frame'].map((s, i) => (
+          <button data-layer={i} aria-pressed={i === 3}>
+            {s}
+          </button>
+        ))}
+      </div>
+      <button data-play class="cta">
+        Run engine ↗
+      </button>
+    </div>
+  </section>
+  <section class="page">
+    <p class="label">From the diagram to the device</p>
+    <h2>57,600 pixels per frame.</h2>
+    <p>
+      The interactive landscape above is a WebGL illustration. Run the engine to see what the C++
+      software renderer draws into a 240 × 240 buffer. Switch between a four-wheel drive, a cottage
+      model and a flight over the hills.
+    </p>
+    <div class="row">
+      <button data-play class="cta">
+        Run examples ↗
+      </button>
+      <a href="/ridgeback/">Back to Ridgeback →</a>
+      <a href="https://github.com/gkostadinov/lampwork/tree/main/examples">Example source ↗</a>
+    </div>
+  </section>
+  <Player game="lampwork" />
+</Layout>
+<style>
+  .paper {
+    --orange: #ed6107;
+    min-height: 100svh;
+    position: relative;
+    overflow: hidden;
+    font-family: 'IBM Plex Mono', monospace;
+    color: #271c20;
+    background-color: #fff1df;
+    background-image:
+      linear-gradient(#96582512 1px, transparent 1px),
+      linear-gradient(90deg, #96582512 1px, transparent 1px),
+      linear-gradient(#9950110a 1px, transparent 1px),
+      linear-gradient(90deg, #9950110a 1px, transparent 1px);
+    background-size:
+      20px 20px,
+      20px 20px,
+      100px 100px,
+      100px 100px;
+  }
+  .intro {
+    position: absolute;
+    top: 13%;
+    left: var(--pad);
+    z-index: 2;
+    pointer-events: none;
+  }
+  h1 {
+    font-size: clamp(54px, 7vw, 144px);
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    color: #100e16;
+    -webkit-text-stroke: 0.015em;
+  }
+  .intro p {
+    font-size: clamp(15px, 1.45vw, 32px);
+    margin-top: 12px;
+  }
+  .diagram {
+    position: absolute;
+    inset: 17% 0 12%;
+    --pos: 38%;
+  }
+  canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: ew-resize;
+    touch-action: pan-y;
+    margin: 0;
+  }
+  .split {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--pos);
+    background: linear-gradient(transparent, #ff7718 11% 89%, transparent);
+    width: 2px;
+    pointer-events: none;
+  }
+  .split span {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: #ff7317;
+    color: white;
+    letter-spacing: -0.15em;
+    font-size: 25px;
+    border: 3px solid white;
+    box-shadow: 0 2px 8px #0003;
+  }
+  .diagram:focus-within span {
+    outline: 2px solid black;
+  }
+  .dock {
+    position: absolute;
+    inset: auto var(--pad) 4%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6%;
+  }
+  .stages {
+    display: flex;
+    justify-content: space-between;
+    flex: 1;
+    position: relative;
+    isolation: isolate;
+  }
+  .stages:before {
+    content: '';
+    position: absolute;
+    top: 8px;
+    left: 6%;
+    width: 88%;
+    height: 2px;
+    background: #56382878;
+    z-index: -1;
+  }
+  .stages button {
+    width: 16%;
+    font-size: clamp(12px, 1.2vw, 22px);
+  }
+  .stages button:before {
+    content: '';
+    display: block;
+    width: 12px;
+    height: 12px;
+    margin: 1px auto 10px;
+    background: #fff2dc;
+    border: 2px solid #443532;
+    border-radius: 50%;
+  }
+  .stages button[aria-pressed='true']:before,
+  .stages button:hover:before {
+    background: white;
+    border-color: white;
+    box-shadow: 0 0 0 5px var(--orange);
+  }
+  .cta {
+    background: #211c1c;
+    color: white;
+    border-radius: 6px;
+  }
+  .page .cta {
+    background: #f97523;
+    color: #181116;
+  }
+  @media (max-aspect-ratio: 1/1) {
+    .intro {
+      top: 16%;
+    }
+    .diagram {
+      top: 29%;
+      bottom: 26%;
+    }
+    .stages {
+      width: 100%;
+    }
+    .stages button {
+      width: auto;
+    }
+    .dock {
+      flex-direction: column;
+      gap: 28px;
+      bottom: 6%;
+    }
+    .intro h1 {
+      font-size: 15vw;
+    }
+    .intro p {
+      font-size: 4.1vw;
+    }
+    .split span {
+      width: 36px;
+      height: 36px;
+    }
+  }
+  @media (max-height: 520px) {
+    .intro {
+      top: 19%;
+    }
+    .intro h1 {
+      font-size: 38px;
+    }
+    .intro p {
+      font-size: 12px;
+    }
+    .diagram {
+      top: 22%;
+      bottom: 20%;
+    }
+    .cta {
+      font-size: 14px;
+    }
+  }
+</style>
+<script>
+  import { mount } from '../lib/terrain'
+  const diagram = document.querySelector<HTMLElement>('.diagram')!
+  const range = diagram.querySelector('input')!
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-layer]')]
+  try {
+    const draw = mount(diagram.querySelector('canvas')!)
+    let layer = 3
+    const update = () => {
+      diagram.style.setProperty('--pos', range.value + '%')
+      draw(range.valueAsNumber / 100, layer)
+    }
+    range.oninput = update
+    for (const [i, b] of buttons.entries())
+      b.onclick = () => {
+        layer = i
+        buttons.forEach((el) => el.setAttribute('aria-pressed', String(el === b)))
+        update()
+      }
+    new ResizeObserver(update).observe(diagram)
+    update()
+  } catch {
+    diagram.innerHTML =
+      '<img src="/images/land3.webp" alt="View from Frost Pass" style="display:block;height:85%;max-width:90%;object-fit:contain;margin:auto"/>'
+    document.querySelector<HTMLElement>('.stages')!.style.display = 'none'
+  }
+</script>

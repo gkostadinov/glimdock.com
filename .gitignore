@@ -1,0 +1,7 @@
+node_modules/
+.astro/
+dist/
+output/
+.playwright-cli/
+.env*
+.DS_Store

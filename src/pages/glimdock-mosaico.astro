@@ -1,0 +1,137 @@
+---
+import Layout from '../layouts/Layout.astro'
+---
+
+<Layout title="Glimdock for ESP-Mosaico" project="glimdock-mosaico" light>
+  <section class="sky">
+    <h1>
+      Glimdock
+      <br />
+      for ESP-Mosaico
+    </h1>
+    <div class="device">
+      <video
+        playsinline
+        loop
+        muted
+        aria-label="Recorded tour of the launcher"
+        src="/tours/launcher.mp4"
+      ></video>
+    </div>
+    <div class="chooser">
+      {['Launcher', 'Glimdock', 'Swifty', 'Home', 'Games'].map((name, i) => (
+        <button aria-pressed={i === 0}>{name}</button>
+      ))}
+    </div>
+    <button class="play">Play tour ▷</button>
+  </section>
+  <section class="page">
+    <p class="label">Recorded on the desktop preview</p>
+    <h2>A pocket-sized workspace.</h2>
+    <p>
+      Choose a tour to see the firmware’s launcher, smart home controls, assistant and games. The shell
+      runs on the ESP-Mosaico board’s 480 × 480 display.
+    </p>
+    <div class="row">
+      <a class="cta" href="https://github.com/gkostadinov/glimdock-mosaico#readme">
+        Install the shell ↗
+      </a>
+      <a href="/swifty-home/">Swifty Home →</a>
+      <a href="/mosaico-cam/">MosaicoCam →</a>
+    </div>
+  </section>
+</Layout>
+<style>
+  .sky {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    min-height: 100svh;
+    background: url(/images/sky.webp) center/cover;
+    color: #181229;
+    gap: 2.4svh;
+    padding: clamp(75px, 10svh, 200px) 0 3svh;
+  }
+  h1 {
+    text-align: center;
+    font-size: min(6vw, 8.2svh);
+  }
+  .device {
+    width: min(32vw, 46svh);
+    padding: min(1.7vw, 2.3svh);
+    border-radius: 16%;
+    background: linear-gradient(125deg, #dfc1e0, #362c45 12%, #190e19 50%, #56384a);
+    box-shadow:
+      0 22px 24px -8px #2c0d34a8,
+      0 5px 0 2px #291325,
+      inset 0 3px 1px #fff8f8;
+  }
+  video {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 13%;
+    background: black;
+  }
+  .chooser {
+    display: flex;
+    background: #20142ee6;
+    border-radius: 25px;
+    padding: 4px;
+    color: #fff;
+    box-shadow: 0 6px 16px #28122746;
+  }
+  .chooser button {
+    padding: 9px 16px;
+    border-radius: 24px;
+    font-size: 16px;
+  }
+  button[aria-pressed='true'] {
+    background: #faf1ff;
+    color: #26152e;
+  }
+  .play {
+    color: white;
+    text-shadow: 0 1px 5px black;
+  }
+  @media (max-width: 750px), (max-aspect-ratio: 1/1) {
+    .device {
+      width: min(69vw, 42svh);
+      padding: 3vw;
+    }
+    h1 {
+      font-size: 9vw;
+    }
+    .sky {
+      gap: 4svh;
+    }
+    .chooser button {
+      font-size: clamp(12px, 3.55vw, 16px);
+      padding: 10px 1.8vw;
+    }
+  }
+</style>
+<script>
+  const video = document.querySelector('video')!
+  const toggle = document.querySelector<HTMLButtonElement>('.play')!
+  function play() {
+    video.play().catch(() => {
+      toggle.textContent = 'Retry tour ▷'
+    })
+  }
+  video.onplaying = () => (toggle.textContent = 'Pause tour Ⅱ')
+  video.onpause = () => (toggle.textContent = 'Play tour ▷')
+  toggle.onclick = () => (video.paused ? play() : video.pause())
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.chooser button')
+  buttons.forEach(
+    (b) =>
+      (b.onclick = () => {
+        buttons.forEach((el) => el.setAttribute('aria-pressed', String(b === el)))
+        video.src = '/tours/' + b.textContent!.toLowerCase() + '.mp4'
+        video.setAttribute('aria-label', 'Recorded tour · ' + b.textContent)
+        play()
+      }),
+  )
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) play()
+</script>

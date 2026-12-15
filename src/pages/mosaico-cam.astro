@@ -1,0 +1,214 @@
+---
+import Layout from '../layouts/Layout.astro'
+---
+
+<Layout title="MosaicoCam" project="mosaico-cam">
+  <section class="view">
+    <div class="sample filtered"></div>
+    <div class="sample source"></div>
+    <div class="shade"></div>
+    <h1>MosaicoCam</h1>
+    <p>Virtual camera and microphone for macOS</p>
+    <div class="divider">
+      <span>‹ ›</span>
+    </div>
+    <input
+      class="wipe"
+      aria-label="Compare sample and grade"
+      type="range"
+      min="0"
+      max="100"
+      value="48"
+    />
+    <div class="ends">
+      <span>Sample</span>
+      <span>Browser grade</span>
+    </div>
+    <div class="grade">
+      {['Warmth', 'Contrast', 'Saturation'].map((name, i) => (
+        <label>
+          {name}
+          <input aria-label={name} type="range" min="0" max="100" value={[38, 58, 68][i]} />
+        </label>
+      ))}
+      <button>Reset ↻</button>
+    </div>
+  </section>
+  <section class="page">
+    <p class="label">macOS / Camera extension</p>
+    <h2>One feed across your apps.</h2>
+    <p>
+      The slider above grades an illustrated sample in your browser. The Mac app applies live filters,
+      tracks faces and cleans microphone audio before sending the result to your calls.
+    </p>
+    <img
+      loading="lazy"
+      src="/images/camera.webp"
+      alt="MosaicoCam on macOS with its picture settings and a test pattern"
+    />
+    <div class="row">
+      <a class="cta" href="https://github.com/gkostadinov/mosaico-cam#readme">
+        Set up MosaicoCam ↗
+      </a>
+      <a href="/glimdock-mosaico/">See the board →</a>
+    </div>
+  </section>
+</Layout>
+<style>
+  .view {
+    isolation: isolate;
+    position: relative;
+    min-height: 100svh;
+    overflow: hidden;
+    padding: 28svh var(--pad) 230px;
+    --edge: 48%;
+  }
+  .sample,
+  .shade,
+  .wipe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+  }
+  .sample {
+    background: url(/images/bird.webp) center/cover;
+    z-index: -3;
+  }
+  .source {
+    z-index: -2;
+    clip-path: inset(0 calc(100% - var(--edge)) 0 0);
+    filter: saturate(0.49) brightness(0.77) hue-rotate(15deg);
+  }
+  .shade {
+    z-index: -1;
+    background:
+      linear-gradient(90deg, #090816ac, transparent 58%), linear-gradient(transparent 65%, #060613de);
+  }
+  h1 {
+    font-size: clamp(44px, 6.1vw, 122px);
+  }
+  .view p {
+    font-size: clamp(17px, 1.8vw, 33px);
+    margin-top: 12px;
+  }
+  .divider {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    background: #ffffffb8;
+    width: 2px;
+    left: var(--edge);
+  }
+  .divider span {
+    position: absolute;
+    top: 49%;
+    left: 0;
+    transform: translate(-50%, -50%);
+    background: white;
+    border-radius: 50%;
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    color: #142031;
+    font-size: 23px;
+  }
+  .wipe {
+    cursor: ew-resize;
+    opacity: 0;
+    touch-action: pan-y;
+  }
+  .divider:has(+ input:focus-visible) span {
+    outline: 3px solid orange;
+  }
+  .ends,
+  .grade {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: absolute;
+    bottom: 160px;
+    left: var(--pad);
+    right: var(--pad);
+  }
+  .ends {
+    pointer-events: none;
+  }
+  .grade {
+    border: 1px solid #fff3;
+    backdrop-filter: blur(20px);
+    background: #0707108a;
+    padding: 20px 3vw;
+    border-radius: 18px;
+    bottom: 32px;
+  }
+  label {
+    width: 24%;
+    font-size: 14px;
+  }
+  label input {
+    display: block;
+    width: 100%;
+    accent-color: white;
+    margin: 10px 0 0;
+  }
+  .row {
+    margin-top: 42px;
+  }
+  @media (max-width: 700px) {
+    .view {
+      padding-top: 17svh;
+    }
+    .view p {
+      max-width: 22ch;
+    }
+    h1 {
+      font-size: 12vw;
+    }
+    .grade {
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 14px;
+      bottom: 18px;
+    }
+    .grade label {
+      width: 43%;
+    }
+    .ends {
+      bottom: 193px;
+    }
+    .sample {
+      background-position: 57% center;
+    }
+    .divider {
+      top: 33%;
+      bottom: 22%;
+    }
+    .divider span {
+      top: 40%;
+    }
+  }
+</style>
+<script>
+  const view = document.querySelector<HTMLElement>('.view')!
+  const [wipe, warm, contrast, saturation] = view.querySelectorAll('input')
+  function update() {
+    view.style.setProperty('--edge', wipe.value + '%')
+    view.querySelector<HTMLElement>('.filtered')!.style.filter =
+      'sepia(' +
+      warm.valueAsNumber * 0.004 +
+      ') contrast(' +
+      (0.72 + contrast.valueAsNumber * 0.007) +
+      ') saturate(' +
+      (0.2 + saturation.valueAsNumber * 0.019) +
+      ')'
+  }
+  view.oninput = update
+  view.querySelector('button')!.onclick = () => {
+    for (const r of view.querySelectorAll('input')) r.value = r.defaultValue
+    update()
+  }
+  update()
+</script>

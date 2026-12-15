@@ -1,0 +1,253 @@
+---
+import Layout from '../layouts/Layout.astro'
+import '@fontsource/ibm-plex-mono/latin-500.css'
+const stages = ['Plan', 'Build', 'Test', 'Review', 'Merge']
+const colors = ['#73ffda', '#b0a1ff', '#eb8bff', '#ff9eae', '#ffc577']
+function strand(i: number, j: number) {
+  const y = 40 + i * 65
+  return (
+    'M10 170 C120 170 80 ' +
+    y +
+    ' 230 ' +
+    y +
+    ' S390 ' +
+    (y + 24 * Math.sin(j / 4)) +
+    ' 480 ' +
+    y +
+    ' S640 ' +
+    (y - 33 * Math.sin(j / 5 + i)) +
+    ' 735 ' +
+    y +
+    ' S875 ' +
+    (y + 24 * Math.sin(j / 4 + i)) +
+    ' 977 ' +
+    y +
+    ' C1090 ' +
+    y +
+    ' 1110 170 1190 170'
+  )
+}
+---
+
+<Layout title="Kordlet" project="kordlet">
+  <section class="score">
+    <h1>Kordlet</h1>
+    <p>One task. Multiple coding agents.</p>
+    <div class="output">
+      <span>&gt;</span> <output>Build a dark mode for the dashboard.</output>
+    </div>
+    <div class="lines">
+      <svg viewBox="0 0 1200 340" preserveAspectRatio="none" fill="none" aria-hidden="true">
+        {stages.map((_, i) => (
+          <g stroke={colors[i]}>
+            {Array.from({ length: 18 }, (_, j) => (
+              <path
+                pathLength="1"
+                d={strand(i, j)}
+                opacity={j === 0 ? 1 : 0.28}
+                stroke-width={j === 0 ? 2.3 : 0.85}
+              />
+            ))}
+          </g>
+        ))}
+        <circle cx="10" cy="170" r="7" fill="#dbfff6" />
+        <circle cx="1190" cy="170" r="7" fill="#fff3db" />
+      </svg>
+      {stages.map((name, i) => (
+        <button class="track" style={'--y:' + (40 + i * 65) / 3.4 + '%;--color:' + colors[i]}>
+          {name}
+        </button>
+      ))}
+    </div>
+    <div class="row">
+      <button id="replay">▶　Play demo</button>
+      <input type="range" min="0" max="100" value="0" aria-label="Replay progress" />
+      <span>Sample task</span>
+    </div>
+  </section>
+  <section class="page">
+    <p class="label">Inside Kordlet</p>
+    <h2>Follow a task across machines.</h2>
+    <p>
+      The replay is a scripted example. In Kordlet, the controller keeps the board in SQLite. Workers
+      run coding agents on your machines. Follow their progress, answer a question or review a change
+      before it moves on.
+    </p>
+    <a class="cta" href="https://github.com/gkostadinov/kordlet#readme">
+      Set up Kordlet ↗
+    </a>
+  </section>
+</Layout>
+<style>
+  .score {
+    min-height: 100svh;
+    background: radial-gradient(ellipse at 75% 48%, #151525, #06060d 70%);
+    padding: clamp(100px, 13svh, 200px) var(--pad) 4svh;
+    display: flex;
+    flex-direction: column;
+  }
+  h1 {
+    font-size: clamp(72px, 10vw, 160px);
+  }
+  .score p {
+    font-size: clamp(20px, 2.7vw, 50px);
+    margin: 10px 0 22px;
+  }
+  .output,
+  .lines,
+  .score .row {
+    font:
+      500 clamp(14px, 1.5vw, 25px) 'IBM Plex Mono',
+      monospace;
+  }
+  .output {
+    color: #7bffda;
+    min-height: 2.6em;
+  }
+  .output:after {
+    content: '';
+    display: inline-block;
+    width: 0.61em;
+    height: 1em;
+    vertical-align: middle;
+    background: currentColor;
+    animation: blink 1s steps(2) infinite;
+  }
+  @keyframes blink {
+    50% {
+      opacity: 0.15;
+    }
+  }
+  .lines {
+    position: relative;
+    background: repeating-linear-gradient(90deg, #ffffff14 0 1px, transparent 1px 8.33%);
+    margin: 2vh 0 5vh;
+    flex: 1;
+    min-height: 230px;
+  }
+  svg {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    filter: drop-shadow(0 0 6px #bdaeec84);
+  }
+  .track {
+    position: absolute;
+    left: 14%;
+    top: var(--y);
+    transform: translateY(-56%);
+    background: #0b0b15;
+    padding: 6px 12px;
+    border-radius: 12px;
+  }
+  .track:hover,
+  .track[aria-pressed='true'] {
+    color: var(--color);
+    box-shadow: 0 0 15px -6px var(--color);
+  }
+  g {
+    transition: opacity 0.32s;
+  }
+  g path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+    animation: draw 1.6s ease-out forwards;
+  }
+  g:nth-child(2) path {
+    animation-delay: 0.15s;
+  }
+  g:nth-child(3) path {
+    animation-delay: 0.3s;
+  }
+  g:nth-child(4) path {
+    animation-delay: 0.45s;
+  }
+  g:nth-child(5) path {
+    animation-delay: 0.6s;
+  }
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 0.85;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  .lines:has([aria-pressed='true']) g:not(.active) {
+    opacity: 0.25;
+  }
+  .score .row {
+    font-size: clamp(14px, 1.3vw, 22px);
+  }
+  input {
+    accent-color: #74ffcc;
+    flex: 1;
+    min-width: 40px;
+  }
+  .row span {
+    opacity: 0.73;
+  }
+  @media (max-width: 600px) {
+    .score .row {
+      gap: 9px;
+      font-size: 12px;
+    }
+    .output {
+      min-height: 4em;
+    }
+    .track {
+      left: 8%;
+    }
+  }
+</style>
+<script>
+  const stages = [...document.querySelectorAll<HTMLButtonElement>('.track')]
+  const messages = [
+    'Plan the theme switch and check existing colors.',
+    'Add dark tokens and save the selected theme.',
+    'Check contrast and reload the saved preference.',
+    'Review the changes and approve the patch.',
+    'Merge the sample patch. Demo complete.',
+  ]
+  const groups = document.querySelectorAll('.lines g')
+  const player = document.getElementById('replay')!
+  const range = document.querySelector<HTMLInputElement>('.score input')!
+  let timer = 0
+  function stop() {
+    clearInterval(timer)
+    timer = 0
+    player.textContent = '▶　Replay demo'
+  }
+  function render() {
+    const i = Math.min(4, Math.floor(+range.value / 20))
+    document.querySelector('output')!.textContent = messages[i]
+    stages.forEach((s, j) => {
+      s.setAttribute('aria-pressed', String(i === j))
+      groups[j].classList.toggle('active', i === j)
+    })
+    if (+range.value >= 100) stop()
+  }
+  range.oninput = render
+  stages.forEach(
+    (s, i) =>
+      (s.onclick = () => {
+        range.value = String(i * 20)
+        render()
+      }),
+  )
+  player.onclick = () => {
+    if (timer) {
+      stop()
+      player.textContent = '▶　Resume'
+      return
+    }
+    if (+range.value === 100) range.value = '0'
+    render()
+    player.textContent = 'Ⅱ　Pause'
+    timer = window.setInterval(() => {
+      range.stepUp()
+      render()
+    }, 140)
+  }
+</script>

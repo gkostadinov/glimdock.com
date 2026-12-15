@@ -1,0 +1,118 @@
+---
+import Layout from '../layouts/Layout.astro'
+---
+
+<Layout title="Homelab display" project="glimdock">
+  <section class="bench">
+    <div>
+      <h1>Glimdock</h1>
+      <p>Your homelab on a touchscreen.</p>
+      <span>Tap a node to explore.</span>
+      <br />
+      <a class="cta" href="/engineering/">
+        Engineering mode ↗
+      </a>
+    </div>
+    <figure>
+      <div class="screen">
+        <iframe title="Glimdock firmware with synthetic readings" src="/demo/"></iframe>
+      </div>
+      <figcaption>
+        Sample data　<button id="reset">Reset demo ↻</button>
+      </figcaption>
+    </figure>
+  </section>
+  <section class="page">
+    <p class="label">Agents → Collector → Display</p>
+    <h2>One view across your machines.</h2>
+    <p>
+      Agents report to a Rust collector. The touchscreen pairs once and picks up new machines as they
+      appear. The demo runs the same firmware UI locally using fictional readings.
+    </p>
+    <div class="row">
+      <a class="cta" href="https://github.com/gkostadinov/glimdock#readme">
+        Set up Glimdock ↗
+      </a>
+      <a href="/glimdock-mosaico/">See it on ESP-Mosaico →</a>
+    </div>
+  </section>
+</Layout>
+<style>
+  .bench {
+    background:
+      linear-gradient(90deg, #01010a91, transparent),
+      url(/images/bench.webp) center/cover;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 100px 6vw;
+    min-height: 100svh;
+  }
+  .bench p {
+    font-size: clamp(22px, 2.6vw, 48px);
+    max-width: 16ch;
+    margin: 20px 0 32px;
+    line-height: 1.17;
+  }
+  .cta {
+    margin-top: 22px;
+  }
+  #reset {
+    text-decoration: underline;
+  }
+  figure {
+    width: min(44vw, 70vh, 690px);
+    margin: 65px 0 0;
+    text-align: center;
+  }
+  .screen {
+    padding: 5%;
+    border-radius: 8%/10%;
+    background: linear-gradient(130deg, #d39876, #4b4055 14%, #1d1622 48%, #594348 80%, #372e39);
+    box-shadow:
+      0 2px 3px #f4a680 inset,
+      6px 10px 0 #170f1c,
+      10px 12px 3px #ac6f54,
+      0 40px 42px #06010dcc;
+    transform: perspective(1400px) rotateY(-7deg);
+    transition: transform 0.35s;
+  }
+  .screen:is(:hover, :focus-within) {
+    transform: none;
+  }
+  iframe {
+    width: 100%;
+    display: block;
+    aspect-ratio: 4/3;
+    border: 0;
+    border-radius: 4%;
+    box-shadow: 0 0 0 6px #131017;
+  }
+  figcaption {
+    margin-top: 42px;
+    font-size: 15px;
+    text-shadow: 0 2px 4px #000;
+  }
+  @media (max-aspect-ratio: 1/1) {
+    .bench {
+      flex-direction: column;
+      padding: 15vh 5vw 6vh;
+      justify-content: center;
+      text-align: center;
+      gap: 46px;
+    }
+    .bench p {
+      margin: 12px auto 18px;
+    }
+    figure {
+      width: min(85vw, 540px);
+      margin: 0;
+    }
+    .screen {
+      transform: none;
+    }
+  }
+</style>
+<script>
+  document.getElementById('reset')!.onclick = () => (document.querySelector('iframe')!.src = '/demo/')
+</script>

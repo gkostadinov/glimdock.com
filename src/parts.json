@@ -1,0 +1,146 @@
+[
+  {
+    "name": "purple-body",
+    "color": "#8251aa",
+    "description": "Sculpted front shell with the glass seat, USB opening and accessory sockets.",
+    "label": "Front shell · symmetric insert receivers",
+    "translation": [-3, 0, 0],
+    "explode": [0, 0, -18],
+    "role": "body"
+  },
+  {
+    "name": "purple-rear-cover",
+    "color": "#8251aa",
+    "description": "Matching full-width rear shell with four symmetric countersunk screw seats.",
+    "label": "Rear shell · symmetric screw seats",
+    "translation": [-3, 0, 0],
+    "explode": [0, 0, 26],
+    "role": "rear"
+  },
+  {
+    "name": "battery-tray",
+    "color": "#e8e5df",
+    "description": "Separate printable component.",
+    "label": "Fixed internal battery tray",
+    "translation": [-3, 0, 0],
+    "explode": [0, 0, 26],
+    "role": "carrier"
+  },
+  {
+    "name": "usb-tunnel",
+    "color": "#8251aa",
+    "description": "Matching internal USB-C surround for the front shell.",
+    "label": "Internal USB-C tunnel",
+    "translation": [-3, 0, 0],
+    "explode": [13, 0, 0],
+    "role": "mechanism"
+  },
+  {
+    "name": "display-carrier-left",
+    "color": "#f4f1eb",
+    "description": "Display carrier rail; fit with the matching front shell.",
+    "label": "White display carrier · left rail",
+    "translation": [-3, 0, 0],
+    "explode": [0, 0, 7],
+    "role": "carrier"
+  },
+  {
+    "name": "display-carrier-right",
+    "color": "#f4f1eb",
+    "description": "Display carrier rail; fit with the matching front shell.",
+    "label": "White display carrier · right rail",
+    "translation": [-3, 0, 0],
+    "explode": [0, 0, 7],
+    "role": "carrier"
+  },
+  {
+    "name": "rear-screw-cap-1",
+    "color": "#8251aa",
+    "description": "Separate printable component.",
+    "label": "Symmetric rear screw cap 1",
+    "translation": [-3, 0, 0],
+    "explode": [0, 0, 32],
+    "role": "rear"
+  },
+  {
+    "name": "rear-screw-cap-2",
+    "color": "#8251aa",
+    "description": "Separate printable component.",
+    "label": "Symmetric rear screw cap 2",
+    "translation": [-3, 0, 0],
+    "explode": [0, 0, 32],
+    "role": "rear"
+  },
+  {
+    "name": "rear-screw-cap-3",
+    "color": "#8251aa",
+    "description": "Separate printable component.",
+    "label": "Symmetric rear screw cap 3",
+    "translation": [-3, 0, 0],
+    "explode": [0, 0, 32],
+    "role": "rear"
+  },
+  {
+    "name": "rear-screw-cap-4",
+    "color": "#8251aa",
+    "description": "Separate printable component.",
+    "label": "Symmetric rear screw cap 4",
+    "translation": [-3, 0, 0],
+    "explode": [0, 0, 32],
+    "role": "rear"
+  },
+  {
+    "name": "glass",
+    "color": "#090b0d",
+    "description": "Simple authored envelope for illustration. Not manufacturer CAD and not a printable component.",
+    "label": "Glass envelope · R2 corners",
+    "translation": [-3, 0, 0],
+    "explode": [0, 0, -25],
+    "role": "glass"
+  },
+  {
+    "name": "display",
+    "color": "#ffffff",
+    "description": "Simple authored envelope for illustration. Not manufacturer CAD and not a printable component.",
+    "label": "Illustrative display",
+    "translation": [-3, 0, 0],
+    "explode": [0, 0, -25],
+    "role": "display"
+  },
+  {
+    "name": "battery",
+    "color": "#aeb5bc",
+    "description": "Simple authored envelope for illustration. Not manufacturer CAD and not a printable component.",
+    "label": "Battery envelope · 60.5 × 50.2 × 7.4",
+    "translation": [-3, 0, 0],
+    "explode": [0, 0, 26],
+    "role": "battery"
+  },
+  {
+    "name": "speaker-left",
+    "color": "#242b30",
+    "description": "Simple authored envelope for illustration. Not manufacturer CAD and not a printable component.",
+    "label": "Speaker envelope · left",
+    "translation": [-3, 0, 0],
+    "explode": [0, 0, 26],
+    "role": "speaker"
+  },
+  {
+    "name": "speaker-right",
+    "color": "#242b30",
+    "description": "Simple authored envelope for illustration. Not manufacturer CAD and not a printable component.",
+    "label": "Speaker envelope · right",
+    "translation": [-3, 0, 0],
+    "explode": [0, 0, 26],
+    "role": "speaker"
+  },
+  {
+    "name": "button-compact",
+    "color": "#8251aa",
+    "description": "One-piece BAT_PWR button with return arms and inside glue tabs.",
+    "label": "Compact BAT_PWR button with small springs",
+    "translation": [-3, 0, 0],
+    "explode": [0, 0, 20],
+    "role": "mechanism"
+  }
+]

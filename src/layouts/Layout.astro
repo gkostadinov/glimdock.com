@@ -1,0 +1,107 @@
+---
+import '../style.css'
+import projects from '../projects.json'
+const { title, project, summary, light = false } = Astro.props
+const home = Astro.url.pathname === '/'
+const git = 'https://github.com/gkostadinov/'
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#100e20" />
+    <meta
+      name="description"
+      content={
+        summary ||
+        'Explore Georgi Kostadinov’s open-source workshop. Drive Ridgeback, inspect Lampwork and try the Glimdock firmware.'
+      }
+    />
+    <title>{title} · Glimdock</title>
+    <link rel="icon" href="/glimdock-mark.svg" type="image/svg+xml" />
+    <link rel="preload" href="/Space-Grotesk.woff2" as="font" type="font/woff2" crossorigin />
+  </head>
+  <body class:list={{ light, home }}>
+    <header>
+      <a href="/" class="brand" aria-label="Glimdock workshop">
+        <img src={'/glimdock-logotype' + (light ? '' : '-dark') + '.svg'} alt="glimdock." />
+      </a>
+      <nav>
+        {!home && (
+          <a href={project ? '/?project=' + project : '/'} class="back">
+            Workshop
+          </a>
+        )}
+        {project ? (
+          <>
+            <a href={git + project + '#readme'}>Docs</a>
+            <a href={git + project}>GitHub ↗</a>
+          </>
+        ) : (
+          <>
+            <button id="projects">
+              Projects{' '}
+              <svg
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.1"
+                width="18"
+                aria-hidden="true"
+              >
+                <path d="M1 4h18M1 10h18M1 16h18" />
+              </svg>
+            </button>
+            <a class="about" href="/about/">
+              About
+            </a>
+            {home && (
+              <button id="sound" aria-pressed="false">
+                Sound off
+              </button>
+            )}
+          </>
+        )}
+      </nav>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer>
+      <a href="/">Workshop</a>
+      <a href="/activity/">Activity</a>
+      <a href="/about/">About</a>
+      <a href={git + 'glimdock.com'}>Source ↗</a>
+    </footer>
+    {!project && (
+      <dialog id="directory" aria-label="Projects">
+        <button class="close" aria-label="Close projects">
+          ×
+        </button>
+        <p class="label">The workshop</p>
+        {projects.map((p, i) => (
+          <a href={'/' + p.id + '/'}>
+            <small>0{i + 1}</small>
+            {p.name}
+            <span>↗</span>
+          </a>
+        ))}
+        <div>
+          <a href="/engineering/">Engineering mode</a>　<a href="/activity/">Activity</a>　
+          <a href="/about/">About</a>
+        </div>
+      </dialog>
+    )}
+    <script>
+      const menu = document.querySelector<HTMLDialogElement>('#directory')
+      document.querySelector('#projects')?.addEventListener('click', () => menu?.showModal())
+      menu?.querySelector('.close')?.addEventListener('click', () => menu.close())
+      menu?.addEventListener('click', (e) => {
+        if (e.target === menu && !menu.matches(':hover')) menu.close()
+      })
+      window.addEventListener('pageshow', () => menu?.close())
+    </script>
+  </body>
+</html>

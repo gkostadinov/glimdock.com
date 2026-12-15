@@ -1,0 +1,463 @@
+---
+import Layout from '../layouts/Layout.astro'
+import Feed from '../Feed.astro'
+import projects from '../projects.json'
+import { rows } from '../activity.json'
+---
+
+<Layout title="Georgi’s open-source workshop">
+  <section id="tour">
+    <div class="stage">
+      <h1 class="sr">Georgi’s open-source workshop</h1>
+      <div id="set">
+        <picture>
+          <source media="(max-aspect-ratio: 4/5)" srcset="/images/portrait.webp" />
+          <img
+            fetchpriority="high"
+            src="/images/workshop.webp"
+            alt="A miniature electronics workshop at sunset"
+          />
+        </picture>
+        <canvas aria-hidden="true"></canvas>
+        {projects.map((p, i) => (
+          <a
+            href={'/' + p.id + '/'}
+            class={'spot spot' + i}
+            style={'--x:' + p.x + '%;--y:' + p.y + '%;--u:' + p.u + '%;--v:' + p.v + '%'}
+            aria-label={p.name}
+          >
+            <span>{p.name} ↗</span>
+          </a>
+        ))}
+        <button
+          id="crt"
+          class="spot"
+          style="--x:62%;--y:24%;--u:50%;--v:30%"
+          aria-label="Activity terminal"
+        >
+          <span>Terminal</span>
+        </button>
+        <button
+          id="lamp"
+          class="spot"
+          style="--x:23%;--y:32%;--u:26%;--v:41%"
+          aria-label="Desk lamp"
+          aria-pressed="true"
+        >
+          <span>Desk lamp</span>
+        </button>
+        <button
+          id="swifty"
+          class="spot"
+          style="--x:59.4%;--y:11.5%;--u:66%;--v:15%"
+          aria-label="Find Swifty"
+        >
+          <span>Swifty!</span>
+        </button>
+      </div>
+      <div class="caption">
+        <div class="meter">
+          <i></i>
+          <span>01 / 07</span>
+        </div>
+        <div aria-live="polite" id="name">
+          Ridgeback
+        </div>
+        <a id="go" href="/ridgeback/">
+          Explore project <span>↗</span>
+        </a>
+      </div>
+      <div class="arrows">
+        {[-1, 1].map((n) => (
+          <button aria-label={n < 0 ? 'Previous project' : 'Next project'} data-step={n}>
+            <svg
+              viewBox="0 0 32 32"
+              width="29"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              style={n < 0 ? 'transform:rotate(180deg)' : ''}
+            >
+              <path d="M5 16h21M18 8l8 8-8 8" />
+            </svg>
+          </button>
+        ))}
+      </div>
+      <a class="down" href="#activity" aria-label="Scroll to activity">
+        ↓
+      </a>
+    </div>
+  </section>
+  <div id="activity">
+    <Feed />
+  </div>
+  <dialog id="terminal" aria-label="Activity terminal">
+    <button class="close" aria-label="Close terminal">
+      ×
+    </button>
+    <p class="label">glimdock / terminal</p>
+    <pre aria-live="polite">Type help for commands.</pre>
+    <form>
+      <label>
+        &gt; <input autocomplete="off" spellcheck="false" aria-label="Command" maxlength="60" />
+      </label>
+    </form>
+    <a href="/activity/">Full history ↗</a>
+    <script
+      is:inline
+      type="application/json"
+      id="events"
+      set:html={JSON.stringify(rows).replaceAll('<', '\\u003c')}
+    />
+  </dialog>
+</Layout>
+<style>
+  #tour {
+    height: 490svh;
+  }
+  .stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+    background: radial-gradient(#1b1639, #0d0a20 75%);
+    isolation: isolate;
+  }
+  :global(.home header) {
+    position: fixed;
+    background: linear-gradient(#0b081fa8, transparent);
+  }
+  .stage:after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 62% 35% at 0% 100%, #080615ff, transparent),
+      linear-gradient(transparent 77%, #0c091969);
+    z-index: 1;
+  }
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  #set {
+    position: absolute;
+    width: min(100vw, 177.77svh);
+    aspect-ratio: 1672/941;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    transition: filter 0.7s;
+  }
+  #set:global(.night) {
+    filter: brightness(0.5) saturate(0.8) hue-rotate(15deg);
+  }
+  picture,
+  img,
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    inset: 0;
+  }
+  picture,
+  canvas {
+    mask-image:
+      linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent),
+      linear-gradient(transparent, #000 3%, #000 97%, transparent);
+    mask-composite: intersect;
+  }
+  .spot {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: var(--w, 8%);
+    height: var(--h, 12%);
+    min-width: 40px;
+    min-height: 40px;
+    translate: -50% -50%;
+    border-radius: 16px;
+    display: grid;
+    place-items: center;
+  }
+  .spot0 {
+    --w: 10%;
+    --h: 16%;
+  }
+  .spot1 {
+    --w: 18%;
+    --h: 30%;
+  }
+  .spot2 {
+    --w: 10%;
+    --h: 14%;
+  }
+  .spot4 {
+    --w: 7.7%;
+  }
+  .spot5 {
+    --w: 5.2%;
+    --h: 10%;
+  }
+  .spot6 {
+    --w: 17%;
+    --h: 18%;
+  }
+  #swifty {
+    --w: 3.3%;
+    --h: 6%;
+  }
+  .spot[aria-current='step']::before {
+    content: '';
+    position: absolute;
+    inset: 52% 12% 0;
+    background: radial-gradient(ellipse, #ffe39e87, transparent 70%);
+    mix-blend-mode: screen;
+    animation: glow 3s ease-in-out infinite alternate;
+    pointer-events: none;
+  }
+  .spot0[aria-current='step']::before {
+    inset: 32% 27% 0 -18%;
+  }
+  @keyframes glow {
+    from {
+      opacity: 0.3;
+    }
+    to {
+      opacity: 0.89;
+    }
+  }
+  .spot[aria-current='step']:not(.spot0):after {
+    content: '';
+    position: absolute;
+    inset: -6px;
+    pointer-events: none;
+    border: 1.5px solid #fff9;
+    border-radius: 20%;
+    box-shadow:
+      0 0 18px #ffbc7570,
+      inset 0 0 16px #ffbf713d;
+    animation: mark 0.45s ease-out;
+  }
+  @keyframes mark {
+    from {
+      opacity: 0;
+      scale: 1.18;
+    }
+    to {
+      opacity: 1;
+      scale: 1;
+    }
+  }
+  .spot span {
+    opacity: 0;
+    pointer-events: none;
+    position: absolute;
+    bottom: 95%;
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 15px;
+    white-space: nowrap;
+    box-shadow: 0 6px 24px #1310224d;
+    background: #fcfaff;
+    color: #18122b;
+    transition: 0.13s;
+    translate: 0 6px;
+  }
+  .spot4 span,
+  #swifty span {
+    bottom: auto;
+    top: 100%;
+  }
+  #swifty span {
+    translate: 45% 0;
+  }
+  .spot:is(:hover, :focus-visible) span {
+    opacity: 1;
+    translate: 0 0;
+  }
+  .spot:is(:hover, :focus-visible) {
+    z-index: 4;
+    box-shadow:
+      0 0 36px #ffcd8744,
+      inset 0 0 20px #ffcd8721;
+  }
+  .caption,
+  .arrows,
+  .down {
+    position: absolute;
+    bottom: clamp(24px, 3.8svh, 70px);
+    z-index: 2;
+  }
+  .caption {
+    left: var(--pad);
+    text-shadow: 0 2px 16px #0e0a1c;
+  }
+  .meter {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: clamp(15px, 1.3vw, 26px);
+    font-variant-numeric: tabular-nums;
+  }
+  .meter i {
+    background: var(--purple);
+    height: 6px;
+    border-radius: 4px;
+    width: clamp(40px, 3.2vw, 72px);
+  }
+  #name {
+    font-size: clamp(44px, 4.35vw, 94px);
+    line-height: 1.04;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    margin: 0.16em 0;
+    max-width: 76vw;
+  }
+  #go {
+    font-size: clamp(18px, 1.6vw, 32px);
+    font-weight: 650;
+  }
+  #go span {
+    display: inline-block;
+    transition: transform 0.2s;
+  }
+  #go:hover span {
+    transform: translate(4px, -4px);
+  }
+  .arrows {
+    right: var(--pad);
+    display: flex;
+    gap: 14px;
+  }
+  .arrows button {
+    width: clamp(52px, 4.3vw, 88px);
+    aspect-ratio: 1;
+    border: 1.7px solid #fff;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: #10082930;
+    transition: 0.2s;
+  }
+  .arrows button:hover {
+    background: #fff;
+    color: #16122e;
+  }
+  .down {
+    left: 50%;
+    bottom: 16px;
+    font-size: 24px;
+    padding: 0 12px;
+    transform: translateX(-50%);
+    text-shadow: 0 2px 4px #000;
+  }
+  #terminal {
+    font-family: monospace;
+    color: #93ffd2;
+    background: #111322;
+    width: min(660px, 94vw);
+    font-size: 15px;
+  }
+  pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.55;
+    max-height: 43svh;
+    overflow: auto;
+  }
+  input {
+    background: none;
+    border: none;
+    width: 84%;
+  }
+  form {
+    margin: 18px 0 26px;
+  }
+  #terminal a {
+    color: white;
+  }
+  @media (max-aspect-ratio: 4/5) {
+    #set {
+      aspect-ratio: 910/1728;
+      width: min(100vw, 52.7svh);
+      top: 49%;
+    }
+    .spot {
+      left: var(--u);
+      top: var(--v);
+      --w: 12%;
+      --h: 6%;
+    }
+    .spot0 {
+      --w: 20%;
+      --h: 9%;
+    }
+    .spot1 {
+      --w: 12%;
+      --h: 7%;
+    }
+    .spot2 {
+      --w: 17%;
+      --h: 8%;
+    }
+    .spot6 {
+      --w: 25%;
+      --h: 11%;
+    }
+    .caption,
+    .arrows {
+      bottom: 4.7svh;
+    }
+    #name {
+      font-size: clamp(32px, 8.5vw, 54px);
+      max-width: 90vw;
+      margin: 4px 0 14px;
+    }
+    #go {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #865af8;
+      border-radius: 999px;
+      font-size: 17px;
+      padding: 11px 20px;
+      text-shadow: none;
+    }
+    .arrows button {
+      width: 46px;
+    }
+    .arrows {
+      gap: 9px;
+    }
+    .down {
+      display: none;
+    }
+  }
+  @media (max-height: 520px) and (orientation: landscape) {
+    #name {
+      font-size: 29px;
+    }
+    .caption,
+    .arrows {
+      bottom: 16px;
+    }
+    .down {
+      display: none;
+    }
+    .meter {
+      font-size: 12px;
+    }
+    .arrows button {
+      width: 44px;
+    }
+  }
+</style>
+<script>
+  import '../lib/workshop'
+</script>
