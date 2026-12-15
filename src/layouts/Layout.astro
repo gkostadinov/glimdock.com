@@ -45,16 +45,14 @@ const git = 'https://github.com/gkostadinov/'
   </head>
   <body class:list={{ light, home }} data-world={project}>
     <header>
-      <a href="/" class="brand" aria-label={name}>
-        <img src={'/glimdock-logotype' + (light ? '' : '-dark') + '.svg'} alt="glimdock." />
-        <span>Workshop</span>
+      <a href={project ? '/?project=' + project : '/'} class="brand" aria-label={name}>
+        <img src="/glimdock-mark.svg" width="40" height="40" alt="" />
+        <span>
+          <b>glimdock</b>
+          <small>Workshop</small>
+        </span>
       </a>
       <nav>
-        {!home && (
-          <a href={project ? '/?project=' + project : '/'} class="back">
-            Workshop
-          </a>
-        )}
         {project ? (
           <>
             <a href={project === 'glimdock' ? 'https://glimdock.com/docs/' : git + project + '#readme'}>
@@ -80,13 +78,26 @@ const git = 'https://github.com/gkostadinov/'
             <a class="about" href="/about/">
               About
             </a>
-            {home && (
-              <button id="sound" aria-pressed="false">
-                Sound off
-              </button>
-            )}
           </>
         )}
+        <button id="sound" aria-pressed="false" title="Workshop sound effects">
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.85"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M3 9h4l5-4v14l-5-4H3z" />
+            <path class="mute" d="m16 10 5 5m0-5-5 5" />
+            <path class="waves" d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14" />
+          </svg>
+          <span>Sound off</span>
+        </button>
       </nav>
     </header>
     <main>
@@ -97,7 +108,7 @@ const git = 'https://github.com/gkostadinov/'
       <a href="/">{name}</a>
       <a href="/activity/">Activity</a>
       <a href="/about/">About</a>
-      <a href="https://glimdock.com/privacy/">Privacy</a>
+      <a href="/privacy/">Privacy</a>
       <a href={git + 'glimdock.com'}>Source ↗</a>
     </footer>
     {!project && (
@@ -128,6 +139,9 @@ const git = 'https://github.com/gkostadinov/'
       </dialog>
     )}
     <script>
+      import { setupSound } from '../lib/sound'
+      setupSound()
+
       const menu = document.querySelector<HTMLDialogElement>('#directory')
       document.querySelector('#projects')?.addEventListener('click', () => menu?.showModal())
       menu?.querySelector('.close')?.addEventListener('click', () => menu.close())

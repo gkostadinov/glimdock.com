@@ -1,3 +1,4 @@
+import { note } from './sound'
 import projects from '../projects.json'
 const byId = (id: string) => document.getElementById(id)!
 const tour = byId('tour'),
@@ -11,33 +12,6 @@ const portrait = matchMedia('(max-aspect-ratio: 4/5)')
 let current = 0,
   focusScene: (index: number, enter?: boolean) => void = () => {},
   restore = () => {}
-let context: AudioContext | undefined,
-  enabled = false
-function note(tone = 390, duration = 0.11) {
-  if (!context || !enabled) return
-  const osc = context.createOscillator(),
-    gain = context.createGain(),
-    t = context.currentTime
-  osc.frequency.value = tone
-  gain.gain.setValueAtTime(0.035, t)
-  gain.gain.exponentialRampToValueAtTime(0.0001, t + duration)
-  osc.connect(gain).connect(context.destination)
-  osc.start()
-  osc.stop(t + duration)
-}
-byId('sound').onclick = () => {
-  enabled = !enabled
-  if (!enabled) void context?.suspend()
-  if (enabled) {
-    context ??= new AudioContext()
-    context.resume()
-    note(392, 0.42)
-    setTimeout(() => note(523, 0.46), 105)
-    setTimeout(() => note(784, 0.52), 220)
-  }
-  byId('sound').textContent = enabled ? 'Sound on' : 'Sound off'
-  byId('sound').setAttribute('aria-pressed', String(enabled))
-}
 const subjects = [
   'Off-road on ESP32',
   'Pocket desktop',

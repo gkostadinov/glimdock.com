@@ -1,0 +1,236 @@
+---
+import Layout from '../layouts/Layout.astro'
+---
+
+<Layout
+  title="Privacy"
+  summary="How Glimdock Workshop handles camera previews, audio, browser settings and support requests."
+>
+  <article class="privacy">
+    <div class="intro">
+      <p class="label">Glimdock Workshop</p>
+      <h1>Privacy</h1>
+      <p>
+        Georgi Kostadinov runs this site. For questions or requests, email{' '}
+        <a href="mailto:support@glimdock.com">support@glimdock.com</a>.
+      </p>
+      <time datetime="2026-12-15">Updated 15 December 2026</time>
+    </div>
+
+    <div class="notice">
+      <section>
+        <h2>What stays on your device</h2>
+        <p>
+          <a href="/mosaico-cam/">MosaicoCam</a> asks before turning on your camera. The preview and
+          audio filter run in your browser. The demo never uploads your video or selected audio file,
+          and it doesn’t use your microphone.
+        </p>
+        <p>
+          The <a href="/glimdock/">Glimdock display</a> uses sample readings. Your own homelab data
+          stays on your network.
+        </p>
+        <p>
+          Sound effects start off. Turn them on and the Workshop remembers that choice in this browser
+          across projects and visits. Turning sound off removes the setting.
+        </p>
+      </section>
+      <section>
+        <h2>Visiting the site</h2>
+        <p>
+          OpenAI Sites and Cloudflare deliver these pages. They may process your IP address, browser
+          information and request logs to serve the site and protect it against abuse.
+        </p>
+        <p>
+          The Workshop and its demos don’t load analytics or advertising tags. If you follow a link to
+          GitHub or another website, that site’s privacy policy applies.
+        </p>
+      </section>
+      <section id="tracking-disclosure">
+        <h2>Cookie settings</h2>
+        <p>
+          Some Glimdock documentation and support pages ask for permission to measure visits or
+          advertising. You can use those pages with both options off. This browser remembers your
+          choices for up to 180 days or until the tracking configuration changes.
+        </p>
+        <div id="preferences" hidden>
+          <label>
+            <input type="checkbox" id="analytics" /> Analytics
+          </label>
+          <label>
+            <input type="checkbox" id="advertising" /> Advertising
+          </label>
+          <div class="actions">
+            <button type="button" class="cta" id="save">
+              Save choices
+            </button>
+            <button type="button" id="reject">
+              Reject optional
+            </button>
+          </div>
+        </div>
+        <p id="tracking-detail" role="status"></p>
+        <details>
+          <summary>How optional tracking works</summary>
+          <p>
+            With your permission, Google Analytics can collect page visits, device information and a
+            pseudonymous browser identifier. It keeps user and event data for two months. Aggregate
+            reports may last longer. Google Signals, detailed location and device collection, and ad
+            personalization in Analytics are disabled.
+          </p>
+          <p>
+            Advertising, if configured and enabled separately, can measure campaigns and personalize
+            ads. We don’t send order details, support messages or homelab readings to analytics. Google
+            may process data outside the EEA using applicable transfer safeguards. See{' '}
+            <a href="https://policies.google.com/privacy">Google’s privacy policy</a>.
+          </p>
+          <p>
+            Withdrawing consent stops future tracking. It doesn’t change how data was processed before
+            you withdrew it.
+          </p>
+        </details>
+      </section>
+      <section id="interest">
+        <h2>Previous Glimdock signups</h2>
+        <p>
+          Sales and availability signups are closed. To remove an earlier signup, use the unsubscribe
+          link in your email or contact <a href="mailto:support@glimdock.com">support@glimdock.com</a>.
+        </p>
+        <p>
+          If you signed up, you agreed to share your email and any quantity, country and colour
+          preferences for availability updates. Cloudflare hosts those records and sends the emails.
+          Confirmation links expire after seven days. Unconfirmed records are deleted after seven days.
+          Confirmed records are kept for up to twelve months after confirmation unless you withdraw
+          consent sooner.
+        </p>
+      </section>
+      <section>
+        <h2>Support and past orders</h2>
+        <p>
+          We use your email address and message to answer your request. Cloudflare Email Service routes
+          support mail and sends transactional messages.
+        </p>
+        <p>
+          For past purchases, Stripe handled payment, contact and delivery details, including card
+          details. Glimdock keeps order information needed to fulfil contracts, handle support and meet
+          accounting and consumer obligations for the required periods.
+        </p>
+      </section>
+      <section>
+        <h2>Your rights</h2>
+        <p>
+          To request access, correction or deletion, object to processing or withdraw consent, email{' '}
+          <a href="mailto:support@glimdock.com">support@glimdock.com</a>. You can also contact the{' '}
+          <a href="https://cpdp.bg/en/">Bulgarian Commission for Personal Data Protection</a>.
+        </p>
+      </section>
+    </div>
+  </article>
+</Layout>
+
+<style>
+  .privacy {
+    display: grid;
+    grid-template-columns: 1fr 1.65fr;
+    align-items: start;
+    gap: clamp(44px, 7vw, 130px);
+    padding: clamp(128px, 12vw, 210px) var(--pad) 96px;
+    max-width: 1330px;
+    margin: auto;
+    font-size: clamp(17px, 1.25vw, 20px);
+    line-height: 1.6;
+    color: #cec9de;
+  }
+  .intro {
+    position: sticky;
+    top: 76px;
+    max-width: 34ch;
+  }
+  .label,
+  a,
+  summary {
+    color: #c4aaff;
+    opacity: 1;
+  }
+  h1,
+  h2 {
+    color: #fcfaff;
+  }
+  h2 {
+    font-size: clamp(28px, 2.45vw, 40px);
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+  }
+  .intro p:not(.label) {
+    margin: 28px 0 16px;
+  }
+  time {
+    font-size: 15px;
+    color: #ada7c1;
+  }
+  section {
+    scroll-margin-top: 40px;
+  }
+  section + section {
+    margin-top: 38px;
+    padding-top: 38px;
+    border-top: 1px solid #ffffff24;
+  }
+  p:not(.label),
+  details {
+    margin-top: 16px;
+  }
+  a {
+    text-decoration: underline;
+    text-decoration-color: #bda2ff80;
+    text-underline-offset: 0.18em;
+  }
+  summary,
+  label {
+    cursor: pointer;
+  }
+  summary:hover,
+  a:hover,
+  #reject:hover {
+    color: white;
+    text-decoration: underline;
+  }
+  #preferences {
+    margin-top: 24px;
+  }
+  label,
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    color: #fcfaff;
+  }
+  input {
+    width: 21px;
+    height: 21px;
+    margin: 0;
+    accent-color: #8151f6;
+  }
+  label:has(:disabled) {
+    opacity: 0.65;
+    cursor: default;
+  }
+  .actions {
+    margin-top: 14px;
+    gap: 12px 24px;
+    flex-wrap: wrap;
+    font-size: 16px;
+  }
+  #tracking-detail {
+    font-size: 15px;
+  }
+  @media (max-width: 800px), (max-height: 510px) {
+    .privacy {
+      grid-template-columns: 1fr;
+      padding-top: 106px;
+    }
+    .intro {
+      position: static;
+    }
+  }
+</style>

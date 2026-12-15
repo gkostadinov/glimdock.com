@@ -18,7 +18,7 @@ npm run preview -- --port 4397
 
 Open [the loopback preview](http://127.0.0.1:4397/). Use `npm run dev` for development. Run `npx astro preview stop` to stop the background preview.
 
-Scroll, swipe or use the arrow keys to visit a project. Press 1–7 to jump to a chapter. Tap a prop to enter its world, or use Projects. The workbench screen opens the project it previews, and the 02 badge opens the Mosaico launcher. Select the terminal or press the backtick key to browse activity. Type `help` for commands. Press E in the workshop to inspect Glimdock's enclosure. The lamp toggles the desk lighting. Sound starts off. Reduced motion keeps the room still.
+Scroll, swipe or use the arrow keys to visit a project. Press 1–7 to jump to a chapter. Tap a prop to enter its world, or use Projects. The workbench screen opens the project it previews, and the 02 badge opens the Mosaico launcher. Select the terminal or press the backtick key to browse activity. Type `help` for commands. Press E in the workshop to inspect Glimdock's enclosure. The lamp toggles the desk lighting. Workshop sound effects start off. The speaker control saves your preference in this browser across projects. The MosaicoCam audio comparison has its own playback control. Reduced motion keeps the room still.
 
 ## What's interactive
 

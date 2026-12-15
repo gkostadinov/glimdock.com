@@ -11,8 +11,14 @@ for (const { id } of projects) {
 }
 for (const row of rows) assert.ok(row.url.startsWith('https://github.com/gkostadinov/' + row.id + '/'))
 const pages = readdirSync('dist', { recursive: true }).filter((p) => p.endsWith('.html'))
+assert.ok(pages.includes('privacy/index.html'))
 for (const file of pages) {
   const html = readFileSync('dist/' + file, 'utf8')
+  if (file !== 'demo/index.html') {
+    assert.match(html, /id="sound" aria-pressed="false"/, file)
+    assert.match(html, /href="\/privacy\/"/, file)
+    assert.match(html, /aria-label="Glimdock Workshop"/, file)
+  }
   for (const [, path] of html.matchAll(/(?:src|href)="(\/[^"?#]*)/g)) {
     assert.ok(existsSync('dist' + path + (path.endsWith('/') ? 'index.html' : '')), file + ' → ' + path)
   }
